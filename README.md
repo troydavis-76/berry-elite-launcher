@@ -16,7 +16,7 @@ The interface is currently in French only.
 - **Just type**: start typing on the keyboard to search apps and notifications; assign apps to keys
 - **Peek**: long-press Home to glance at unread items
 - **Lock screen** (optional): clock and unread counters drawn over the Android lock screen; fingerprint unlock keeps working
-- **Sounds**: original notification and unlock sounds, made from scratch for this project
+- **Sounds**: original ringtones, notification and unlock sounds, made from scratch for this project
 - **Favourites**: pinned apps and widgets
 - Most features can be turned off or changed in Options, including a switch back to the dark classic look
 

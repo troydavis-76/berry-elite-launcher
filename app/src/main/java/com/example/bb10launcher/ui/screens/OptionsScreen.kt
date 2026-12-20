@@ -55,7 +55,7 @@ private enum class OptionsPage(val title: String, val summary: String) {
     HUB("Titan Elite Hub", "Notifications système, agenda, sourdine, accès"),
     NIGHT("Mode nuit", "Heures, conversations épinglées, Ne pas déranger"),
     LOOK("Apparence", "Style BB10, fonds d'écran, animations"),
-    SOUNDS("Sons", "Déverrouillage, notifications"),
+    SOUNDS("Sons", "Sonnerie d'appel, notifications, déverrouillage"),
     WAKE("Clavier et verrouillage", "Raccourcis QWERTY, écran de verrouillage"),
     BACKUP("Sauvegarde", "Enregistrer, restaurer, tout remettre par défaut"),
     HELP("Aide", "Revoir le guide des gestes")
@@ -250,7 +250,9 @@ fun OptionsScreen(
                     SwitchRow("Son au déverrouillage", settings.unlockSound) { v -> onUpdate { it.copy(unlockSound = v) } }
                     Hint("Demande l'écran de verrouillage du launcher. Rien n'est joué en silencieux ou en vibreur.")
                     Section("NOTIFICATIONS")
-                    NotificationSoundRows()
+                    SoundRows(ringtones = false)
+                    Section("SONNERIE D'APPEL")
+                    SoundRows(ringtones = true)
                 }
                 OptionsPage.WAKE -> {
                     Section("CLAVIER")
@@ -397,11 +399,14 @@ private fun WallpaperSection() {
 
 /** Écouter les sons, puis les choisir dans les réglages Android : c'est Android qui sonne, donc jamais deux sons à la fois. */
 @Composable
-private fun NotificationSoundRows() {
+private fun SoundRows(ringtones: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     fun toast(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
-    com.example.bb10launcher.LauncherSounds.Notif.entries.forEach { sound ->
+    if (ringtones) {
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.example.bb10launcher.LauncherSounds.stop() } }
+    }
+    com.example.bb10launcher.LauncherSounds.Tone.entries.filter { it.isRingtone == ringtones }.forEach { sound ->
         ActionRow("Écouter « ${sound.label} »", {
             if (!com.example.bb10launcher.LauncherSounds.canPlay(context)) {
                 toast("Téléphone en silencieux : remettez le son pour écouter.")
@@ -411,7 +416,8 @@ private fun NotificationSoundRows() {
         })
     }
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-        ActionRow("Choisir comme son de notification", {
+        ActionRow(if (ringtones) "Choisir comme sonnerie d'appel" else "Choisir comme son de notification", {
+            com.example.bb10launcher.LauncherSounds.stop()
             scope.launch {
                 val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                     com.example.bb10launcher.LauncherSounds.addToPhone(context)
@@ -420,7 +426,10 @@ private fun NotificationSoundRows() {
                     toast("Impossible d'ajouter les sons.")
                     return@launch
                 }
-                toast("Touchez « Son de notification par défaut », puis « Berry Elite… »")
+                toast(
+                    if (ringtones) "Touchez « Sonnerie », puis « Berry Elite Appel… »"
+                    else "Touchez « Son par défaut des notifications », puis « Berry Elite… »"
+                )
                 try {
                     context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS))
                 } catch (_: Exception) {
@@ -428,7 +437,10 @@ private fun NotificationSoundRows() {
                 }
             }
         })
-        Hint("Ajoute les trois sons à la liste d'Android et ouvre ses réglages. Les applis qui ont leur propre son (Telegram, WhatsApp…) le gardent.")
+        Hint(
+            if (ringtones) "Ajoute les sonneries à la liste d'Android et ouvre ses réglages. Un contact qui a sa propre sonnerie la garde."
+            else "Ajoute les sons à la liste d'Android et ouvre ses réglages. Les applis qui ont leur propre son (Telegram, WhatsApp…) le gardent."
+        )
     }
 }
 
