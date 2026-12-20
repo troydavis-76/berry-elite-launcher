@@ -47,7 +47,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Whole app: limiting R8 to some packages crashes at startup (IllegalAccessError)
             }
         }
     }
