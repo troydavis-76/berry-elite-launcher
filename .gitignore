@@ -1,0 +1,19 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+/.kotlin
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+build/
+*.apk
+*.aab
+# Signing key: never in the repository
+*.jks
+*.keystore
+*.p12
+signature.properties
