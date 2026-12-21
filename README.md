@@ -27,7 +27,7 @@ The interface is available in English, French and Spanish. It follows the phone 
 | --- | --- |
 | Notification access | Fills the Hub |
 | Usage access | Lists recent apps |
-| Accessibility service | Draws the optional lock screen above the system one. It does not read screen content; while the lock screen is shown it only listens for new windows, so that it can step aside for a call or an alarm |
+| Accessibility service | Draws the optional lock screen and call screen above the system ones. It does not read screen content; while the lock screen is shown it only listens for new windows, so that it can step aside for a call or an alarm |
 | Phone, call log, contacts, SMS | Only for the optional call screen, asked for when you turn it on: answer and decline, show the caller, send the quick reply you tap |
 | Calendar | Shows today's events in the Hub |
 | Display over other apps, wallpaper, installed apps list | Launcher basics |
