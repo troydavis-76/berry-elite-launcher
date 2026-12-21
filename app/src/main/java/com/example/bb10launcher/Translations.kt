@@ -679,5 +679,53 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
     "%s notifications" to
         ("%s notifications" to "%s notificaciones"),
     "Dans la liste, ouvrez « %s » et activez-le." to
-        ("In the list, open \"%s\" and turn it on." to "En la lista, abre «%s» y actívalo.")
+        ("In the list, open \"%s\" and turn it on." to "En la lista, abre «%s» y actívalo."),
+    "Appel entrant" to
+        ("Incoming call" to "Llamada entrante"),
+    "Numéro inconnu" to
+        ("Unknown number" to "Número desconocido"),
+    "Masquer" to
+        ("Hide" to "Ocultar"),
+    "Répondre par message" to
+        ("Reply with a message" to "Responder con un mensaje"),
+    "Couper la sonnerie" to
+        ("Silence the ringtone" to "Silenciar el tono"),
+    "Refuser et envoyer un message :" to
+        ("Decline and send a message:" to "Rechazar y enviar un mensaje:"),
+    "Message personnalisé…" to
+        ("Custom message…" to "Mensaje personalizado…"),
+    "Décrocher" to
+        ("Answer" to "Contestar"),
+    "Refuser" to
+        ("Decline" to "Rechazar"),
+    "Touchez une touche de volume pour couper la sonnerie." to
+        ("Press a volume key to silence the ringtone." to "Pulsa una tecla de volumen para silenciar el tono."),
+    "Message envoyé ✓" to
+        ("Message sent ✓" to "Mensaje enviado ✓"),
+    "Le message n'est pas parti." to
+        ("The message was not sent." to "El mensaje no se ha enviado."),
+    "Je suis occupé, je te rappelle plus tard." to
+        ("I'm busy, I'll call you back later." to "Ahora no puedo, te llamo más tarde."),
+    "Je te rappelle dans un instant." to
+        ("I'll call you back in a moment." to "Te llamo en un momento."),
+    "J'arrive." to
+        ("I'm on my way." to "Voy en camino."),
+    "Écran d'appel" to
+        ("Call screen" to "Pantalla de llamada"),
+    "Appel entrant façon BB10, messages rapides" to
+        ("BB10-style incoming call, quick messages" to "Llamada entrante estilo BB10, mensajes rápidos"),
+    "Écran d'appel façon BB10" to
+        ("BB10-style call screen" to "Pantalla de llamada estilo BB10"),
+    "S'affiche quand le téléphone sonne. Glissez le rond à gauche pour décrocher, à droite pour refuser. Votre appli Téléphone continue de gérer l'appel." to
+        ("Shows when the phone rings. Slide the circle left to answer, right to decline. Your Phone app still handles the call." to "Aparece cuando suena el teléfono. Desliza el círculo a la izquierda para contestar, a la derecha para rechazar. Tu app Teléfono sigue gestionando la llamada."),
+    "Autoriser téléphone, contacts et SMS" to
+        ("Allow phone, contacts and SMS" to "Permitir teléfono, contactos y SMS"),
+    "Téléphone : décrocher et refuser. Journal d'appels : connaître le numéro. Contacts : nom et photo. SMS : messages rapides. Rien ne quitte le téléphone, sauf le message que vous choisissez." to
+        ("Phone: answer and decline. Call log: get the number. Contacts: name and photo. SMS: quick messages. Nothing leaves the phone except the message you choose." to "Teléfono: contestar y rechazar. Registro de llamadas: conocer el número. Contactos: nombre y foto. SMS: mensajes rápidos. Nada sale del teléfono, salvo el mensaje que elijas."),
+    "Voir un aperçu" to
+        ("See a preview" to "Ver una vista previa"),
+    "MESSAGES RAPIDES" to
+        ("QUICK MESSAGES" to "MENSAJES RÁPIDOS"),
+    "Touchez un message pour écrire le vôtre. Vide : le message proposé. L'appel est refusé et le message part en SMS normal, selon votre forfait." to
+        ("Tap a message to write your own. Empty: the suggested message. The call is declined and the message is sent as a normal SMS, charged by your plan." to "Toca un mensaje para escribir el tuyo. Vacío: el mensaje propuesto. La llamada se rechaza y el mensaje se envía como SMS normal, según tu tarifa.")
 )

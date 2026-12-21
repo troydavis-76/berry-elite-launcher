@@ -49,6 +49,7 @@ class LockOverlayService : AccessibilityService() {
     private var receiverRegistered = false
     private var pendingGroup: UnreadGroup? = null
     private val wakeTick = mutableIntStateOf(0)
+    private val callOverlay = CallOverlay(this)
 
     /** Filet de sécurité : le vrai verrouillage réapparaît toujours, même si le glissement échouait. */
     private val autoHide = Runnable { hide() }
@@ -103,7 +104,9 @@ class LockOverlayService : AccessibilityService() {
         super.onServiceConnected()
         com.example.bb10launcher.data.HubExtras.load(applicationContext)
         listenToWindows(false)
+        instance = java.lang.ref.WeakReference(this)
         if (!receiverRegistered) {
+            callOverlay.start()
             registerReceiver(
                 screenReceiver,
                 IntentFilter().apply {
@@ -143,8 +146,10 @@ class LockOverlayService : AccessibilityService() {
 
     private fun release() {
         hide()
+        instance = null
         if (!receiverRegistered) return
         receiverRegistered = false
+        callOverlay.stop()
         try {
             unregisterReceiver(screenReceiver)
             getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(modeListener)
@@ -264,7 +269,7 @@ class LockOverlayService : AccessibilityService() {
         return mode != AudioManager.MODE_NORMAL
     }
 
-    private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
+    internal class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
         private val registry = LifecycleRegistry(this)
         private val saved = SavedStateRegistryController.create(this)
         override val lifecycle: Lifecycle get() = registry
@@ -283,6 +288,14 @@ class LockOverlayService : AccessibilityService() {
     companion object {
         private const val TAG = "BB10Lock"
         private const val AUTO_HIDE_MS = 45_000L
+        private var instance: java.lang.ref.WeakReference<LockOverlayService>? = null
+
+        /** Montre l'écran d'appel sans appel. Faux si le service n'est pas activé dans Accessibilité. */
+        fun previewCall(): Boolean {
+            val service = instance?.get() ?: return false
+            service.callOverlay.preview()
+            return true
+        }
 
         fun isServiceEnabled(context: Context): Boolean {
             val me = ComponentName(context, LockOverlayService::class.java)

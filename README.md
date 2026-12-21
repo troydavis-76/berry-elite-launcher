@@ -2,7 +2,7 @@
 
 An Android home screen inspired by the look and gestures of BlackBerry 10, built for phones with a physical QWERTY keyboard and a near-square screen (developed on the Unihertz Titan 2 Elite, 1080x1200).
 
-Free, no ads, no data collection. The app does not request the Internet permission: your notifications and messages never leave the phone.
+Free, no ads, no data collection. The app does not request the Internet permission: your notifications and messages never leave the phone (except a quick reply you choose to send).
 
 > Independent project. Not affiliated with, endorsed by or connected to BlackBerry Limited or Unihertz. It contains no BlackBerry logo, icon, font or code.
 
@@ -16,6 +16,7 @@ The interface is available in English, French and Spanish. It follows the phone 
 - **Just type**: start typing on the keyboard to search apps and notifications; assign apps to keys
 - **Peek**: long-press Home to glance at unread items
 - **Lock screen** (optional): clock and unread counters drawn over the Android lock screen; fingerprint unlock keeps working
+- **Call screen** (optional, off by default): full-screen caller photo, slide to answer or decline, quick replies by SMS, silence button. It is drawn over your Phone app, which still handles the call
 - **Sounds**: original ringtones, notification and unlock sounds, made from scratch for this project
 - **Favourites**: pinned apps and widgets
 - Most features can be turned off or changed in Options, including a switch back to the dark classic look
@@ -27,6 +28,7 @@ The interface is available in English, French and Spanish. It follows the phone 
 | Notification access | Fills the Hub |
 | Usage access | Lists recent apps |
 | Accessibility service | Draws the optional lock screen above the system one. It does not read screen content; while the lock screen is shown it only listens for new windows, so that it can step aside for a call or an alarm |
+| Phone, call log, contacts, SMS | Only for the optional call screen, asked for when you turn it on: answer and decline, show the caller, send the quick reply you tap |
 | Calendar | Shows today's events in the Hub |
 | Display over other apps, wallpaper, installed apps list | Launcher basics |
 

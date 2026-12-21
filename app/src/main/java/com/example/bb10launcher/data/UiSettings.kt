@@ -58,7 +58,9 @@ data class UiSettings(
     /** Petit son du launcher au déverrouillage (muet si le téléphone est en silencieux). */
     val unlockSound: Boolean = true,
     /** "fr", "en", "es", ou vide pour suivre le téléphone. */
-    val language: String = ""
+    val language: String = "",
+    /** Écran d'appel entrant façon BB10, par-dessus l'appli Téléphone. */
+    val callScreen: Boolean = false
 )
 
 /** Drapeaux lus directement par les petits composants (rebond à l'appui). */
@@ -117,7 +119,8 @@ class UiSettingsStore(context: Context) {
             bb10Purple = prefs.getBoolean(KEY_BB10_PURPLE, d.bb10Purple),
             bb10NewMark = prefs.getBoolean(KEY_BB10_NEW_MARK, d.bb10NewMark),
             unlockSound = prefs.getBoolean(KEY_UNLOCK_SOUND, d.unlockSound),
-            language = prefs.getString(KEY_LANGUAGE, null) ?: d.language
+            language = prefs.getString(KEY_LANGUAGE, null) ?: d.language,
+            callScreen = prefs.getBoolean(KEY_CALL_SCREEN, d.callScreen)
         )
     }
 
@@ -153,6 +156,7 @@ class UiSettingsStore(context: Context) {
             .putBoolean(KEY_BB10_NEW_MARK, s.bb10NewMark)
             .putBoolean(KEY_UNLOCK_SOUND, s.unlockSound)
             .putString(KEY_LANGUAGE, s.language)
+            .putBoolean(KEY_CALL_SCREEN, s.callScreen)
             .apply()
     }
 
@@ -165,5 +169,6 @@ class UiSettingsStore(context: Context) {
         const val KEY_BB10_NEW_MARK = "ui_bb10_new_mark"
         const val KEY_UNLOCK_SOUND = "ui_unlock_sound"
         const val KEY_LANGUAGE = "ui_language"
+        const val KEY_CALL_SCREEN = "ui_call_screen"
     }
 }

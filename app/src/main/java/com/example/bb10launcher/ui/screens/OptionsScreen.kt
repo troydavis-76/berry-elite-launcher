@@ -1,6 +1,8 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.CallOverlay
 import com.example.bb10launcher.Lang
+import com.example.bb10launcher.LockOverlayService
 import com.example.bb10launcher.tr
 import com.example.bb10launcher.ui.components.cutoutSafe
 import androidx.compose.foundation.layout.displayCutout
@@ -59,6 +61,7 @@ private enum class OptionsPage(private val frenchTitle: String, private val fren
     LOOK("Apparence", "Style BB10, fonds d'écran, animations"),
     SOUNDS("Sons", "Sonnerie d'appel, notifications, déverrouillage"),
     WAKE("Clavier et verrouillage", "Raccourcis QWERTY, écran de verrouillage"),
+    CALL("Écran d'appel", "Appel entrant façon BB10, messages rapides"),
     LANGUAGE("Langue", "Français, English, Español"),
     BACKUP("Sauvegarde", "Enregistrer, restaurer, tout remettre par défaut"),
     HELP("Aide", "Revoir le guide des gestes");
@@ -281,6 +284,10 @@ fun OptionsScreen(
                         SwitchRow(tr("Glisser une appli pour effacer"), settings.lockSwipeClear) { v -> onUpdate { it.copy(lockSwipeClear = v) } }
                         Hint(tr("Glissez une ligne à gauche ou à droite. « Annuler » reste affiché 6 secondes."))
                     }
+                }
+                OptionsPage.CALL -> {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    CallScreenRows(settings.callScreen) { v -> onUpdate { it.copy(callScreen = v) } }
                 }
                 OptionsPage.LANGUAGE -> {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -580,6 +587,95 @@ private fun LockScreenRows(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     } else {
         Hint(tr("Heure, date et non lus par-dessus le verrouillage Android, qui reste actif dessous."))
     }
+}
+
+/** Écran d'appel : l'interrupteur, les autorisations Android, un aperçu et les messages rapides. */
+@Composable
+private fun CallScreenRows(enabled: Boolean, onToggle: (Boolean) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var service by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(LockOverlayService.isServiceEnabled(context))
+    }
+    var allowed by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(CallOverlay.hasAll(context))
+    }
+    var refused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        service = LockOverlayService.isServiceEnabled(context)
+        allowed = CallOverlay.hasAll(context)
+        onPauseOrDispose { }
+    }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        allowed = CallOverlay.hasAll(context)
+        refused = !allowed
+    }
+    SwitchRow(tr("Écran d'appel façon BB10"), enabled) { v ->
+        onToggle(v)
+        if (v && !allowed) ask.launch(CallOverlay.permissions)
+    }
+    Hint(tr("S'affiche quand le téléphone sonne. Glissez le rond à gauche pour décrocher, à droite pour refuser. Votre appli Téléphone continue de gérer l'appel."))
+    if (!enabled) return
+    if (!service) {
+        ActionRow(tr("Autoriser dans Accessibilité"), {
+            context.startActivity(
+                android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }, danger = true)
+        Hint(tr("Dans la liste, ouvrez « %s » et activez-le.", context.getString(com.example.bb10launcher.R.string.lock_service_label)))
+    }
+    if (!allowed) {
+        ActionRow(tr("Autoriser téléphone, contacts et SMS"), {
+            if (refused) {
+                // Après deux refus, Android n'affiche plus la demande : il reste la fiche de l'appli
+                context.startActivity(
+                    android.content.Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", context.packageName, null)
+                    )
+                )
+            } else {
+                ask.launch(CallOverlay.permissions)
+            }
+        }, danger = true)
+        Hint(tr("Téléphone : décrocher et refuser. Journal d'appels : connaître le numéro. Contacts : nom et photo. SMS : messages rapides. Rien ne quitte le téléphone, sauf le message que vous choisissez."))
+    }
+    if (service) ActionRow(tr("Voir un aperçu"), { LockOverlayService.previewCall() })
+    Section(tr("MESSAGES RAPIDES"))
+    val prefs = androidx.compose.runtime.remember {
+        context.getSharedPreferences(com.example.bb10launcher.data.LauncherPrefs.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+    }
+    CallOverlay.replyKeys.zip(CallOverlay.defaultReplies()).forEach { (key, default) ->
+        var text by androidx.compose.runtime.remember(key) {
+            androidx.compose.runtime.mutableStateOf(prefs.getString(key, null).orEmpty())
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 1.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(BbSurface)
+                .padding(horizontal = 12.dp, vertical = 14.dp)
+        ) {
+            if (text.isEmpty()) Text(text = default, color = BbTextSecondary, fontSize = 13.sp)
+            androidx.compose.foundation.text.BasicTextField(
+                value = text,
+                onValueChange = {
+                    text = it.take(300)
+                    prefs.edit().putString(key, text).apply()
+                },
+                textStyle = androidx.compose.ui.text.TextStyle(color = BbTextPrimary, fontSize = 13.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(BbBlue),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+    Hint(tr("Touchez un message pour écrire le vôtre. Vide : le message proposé. L'appel est refusé et le message part en SMS normal, selon votre forfait."))
 }
 
 /** État de l'accès aux notifications (avant : « Accès OK » dans l'en-tête du Hub). */

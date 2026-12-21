@@ -130,7 +130,7 @@ object HubExtras {
     // ---------- Sauvegarde des réglages ----------
 
     /** Clés à ne pas exporter (propres à cette installation). */
-    private val notExported = setOf("favorite_widgets", LauncherPrefs.KEY_WALLPAPER_APPLIED)
+    private val notExported = setOf("favorite_widgets", LauncherPrefs.KEY_WALLPAPER_APPLIED, "call_ringer_muted")
 
     fun exportTo(context: Context, uri: Uri): Boolean = try {
         val json = JSONObject()
