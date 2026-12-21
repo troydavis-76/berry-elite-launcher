@@ -1,8 +1,8 @@
 package com.example.bb10launcher
 
 import android.app.Notification
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -12,9 +12,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,11 +31,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -73,8 +74,8 @@ private val DeclineRed = Color(0xFFF23B30)
 private val Bar = Color(0xFF2B2B2B)
 private val Accent = Color(0xFFD08CF0)
 
-/** Part du trajet à partir de laquelle relâcher le rond décroche ou refuse. */
-private const val TRIGGER = 0.6f
+/** Glisser au moins de ça puis relâcher décroche ou refuse. Le rond change de couleur dès que c'est bon. */
+private val TriggerDistance = 44.dp
 
 /** Écran d'appel entrant : le contact en grand, le rond à glisser en bas. */
 @Composable
@@ -248,34 +249,69 @@ private fun MutedNote() {
     }
 }
 
-/** Le rond : à gauche décrocher, à droite refuser. Un simple appui ne fait rien (poche, sac). */
+/**
+ * Le rond : à gauche décrocher, à droite refuser. Un simple appui ne fait rien (poche, sac).
+ * Le geste peut partir de n'importe où sur la barre et dévier vers le haut ou le bas.
+ */
 @Composable
 private fun CallSlider(busy: Boolean, onAnswer: () -> Unit, onDecline: () -> Unit) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val trigger = with(density) { TriggerDistance.toPx() }
+    var x by remember { mutableFloatStateOf(0f) }
+    val answer by rememberUpdatedState(onAnswer)
+    val decline by rememberUpdatedState(onDecline)
     BoxWithConstraints(
         modifier = Modifier
             .padding(horizontal = 20.dp)
             .fillMaxWidth()
             .height(84.dp)
             .clip(CircleShape)
-            .background(Bar.copy(alpha = 0.92f)),
+            .background(Bar.copy(alpha = 0.92f))
+            .pointerInput(busy) {
+                if (busy) return@pointerInput
+                val claimPx = 6.dp.toPx()
+                val limit = size.width / 2 - 42.dp.toPx()
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var claimed = false
+                    var released = false
+                    var dx = 0f
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                        dx = change.position.x - down.position.x
+                        if (abs(dx) > claimPx) claimed = true
+                        if (claimed) {
+                            x = dx.coerceIn(-limit, limit)
+                            change.consume()
+                        }
+                        if (!change.pressed) {
+                            released = true
+                            break
+                        }
+                    }
+                    if (!claimed) return@awaitEachGesture
+                    val done = released && abs(dx) > trigger
+                    val end = if (!done) 0f else if (dx < 0) -limit else limit
+                    // L'action n'attend pas l'animation
+                    if (done) if (dx < 0) answer() else decline()
+                    scope.launch { animate(x, end, animationSpec = tween(120)) { v, _ -> x = v } }
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         val reach = with(density) { (maxWidth / 2 - 42.dp).toPx() }
-        val x = remember { Animatable(0f) }
-        val progress = (x.value / reach).coerceIn(-1f, 1f)
+        val progress = (x / reach).coerceIn(-1f, 1f)
         val pulse by rememberInfiniteTransition(label = "chevrons").animateFloat(
             initialValue = 0f,
             targetValue = 4f,
             animationSpec = infiniteRepeatable(tween(1_300, easing = LinearEasing)),
             label = "chevrons"
         )
-        LaunchedEffect(busy) { if (!busy) x.animateTo(0f) }
 
         Canvas(modifier = Modifier.fillMaxSize()) {
             // Teinte du côté visé
-            val knob = size.width / 2 + x.value
+            val knob = size.width / 2 + x
             if (progress < 0) {
                 drawRect(AnswerGreen.copy(alpha = -progress * 0.35f), size = Size(knob, size.height))
             } else if (progress > 0) {
@@ -320,30 +356,16 @@ private fun CallSlider(busy: Boolean, onAnswer: () -> Unit, onDecline: () -> Uni
         )
         Box(
             modifier = Modifier
-                .offset { IntOffset(x.value.roundToInt(), 0) }
+                .offset { IntOffset(x.roundToInt(), 0) }
                 .size(76.dp)
-                .draggable(
-                    orientation = Orientation.Horizontal,
-                    enabled = !busy,
-                    state = rememberDraggableState { delta ->
-                        scope.launch { x.snapTo((x.value + delta).coerceIn(-reach, reach)) }
-                    },
-                    onDragStopped = {
-                        when {
-                            x.value < -reach * TRIGGER -> { x.animateTo(-reach, tween(90)); onAnswer() }
-                            x.value > reach * TRIGGER -> { x.animateTo(reach, tween(90)); onDecline() }
-                            else -> x.animateTo(0f)
-                        }
-                    }
-                )
                 .padding(5.dp)
                 .border(3.dp, Color.White, CircleShape)
                 .padding(7.dp)
                 .clip(CircleShape)
                 .background(
                     when {
-                        progress < -TRIGGER -> AnswerGreen
-                        progress > TRIGGER -> DeclineRed
+                        x < -trigger -> AnswerGreen
+                        x > trigger -> DeclineRed
                         else -> Color(0xFFBDBDBD)
                     }
                 )
