@@ -78,9 +78,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /** Contenu de l'écran de verrouillage style BB10 (affiché par LockOverlayService). */
 @Composable
@@ -103,17 +101,17 @@ internal fun WakeScreen(
             delay(5_000L)
         }
     }
-    val timeStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(nowMillis))
+    val timeStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("HH:mm").format(Date(nowMillis))
     }
-    val dateStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("EEEE d MMMM", Locale.FRANCE).format(Date(nowMillis)).uppercase(Locale.FRANCE)
+    val dateStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("EEEE d MMMM").format(Date(nowMillis)).uppercase(Lang.locale)
     }
 
     val items by HubStore.items.collectAsStateWithLifecycle()
     val readKeys by HubStore.readKeys.collectAsStateWithLifecycle()
     val mutedIds = com.example.bb10launcher.data.HubExtras.muted.value
-    val groups = remember(items, readKeys, mutedIds) {
+    val groups = remember(items, readKeys, mutedIds, Lang.code) {
         groupUnread(
             com.example.bb10launcher.data.HubExtras.filterForHub(items, false)
                 .filter { !it.isOngoing && it.key !in readKeys }
@@ -244,7 +242,7 @@ internal fun WakeScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "$total NON LU" + if (total > 1) "S" else "",
+                            text = tr(if (total > 1) "%s NON LUS" else "%s NON LU", total),
                             color = BbTextSecondary,
                             fontSize = 11.sp,
                             letterSpacing = 2.sp
@@ -263,7 +261,7 @@ internal fun WakeScreen(
                     val hidden = groups.size - shown.size
                     if (hidden > 0) {
                         Text(
-                            text = "+ $hidden autres applis",
+                            text = tr("+ %s autres applis", hidden),
                             color = BbTextSecondary,
                             fontSize = 12.sp,
                             modifier = Modifier.padding(start = 4.dp, top = 8.dp)
@@ -290,7 +288,7 @@ internal fun WakeScreen(
             ) {
                 Text(text = "︿", color = BbTextPrimary, fontSize = 18.sp)
                 Text(
-                    text = if (bb10Look) "Empreinte, ou glisser vers le haut" else "EMPREINTE, OU GLISSEZ VERS LE HAUT",
+                    text = if (bb10Look) tr("Empreinte, ou glisser vers le haut") else tr("EMPREINTE, OU GLISSEZ VERS LE HAUT"),
                     color = BbTextSecondary,
                     fontSize = if (bb10Look) 13.sp else 10.sp,
                     letterSpacing = if (bb10Look) 0.sp else 2.sp
@@ -302,7 +300,7 @@ internal fun WakeScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 10.dp, bottom = 10.dp)
                         .size(60.dp)
-                        .clickable(onClickLabel = "Appareil photo", onClick = onCamera),
+                        .clickable(onClickLabel = tr("Appareil photo"), onClick = onCamera),
                     contentAlignment = Alignment.Center
                 ) { BbGlyph(Glyph.CAMERA, Color.White, 32.dp) }
             }
@@ -379,7 +377,7 @@ private fun CountersAndClock(
             )
             Text(text = date, color = Color.White, fontSize = if (open == null) 24.sp else 16.sp, fontWeight = FontWeight.Light)
             if (open != null) {
-                val rows = remember(open) { groupUnread(open.items) }
+                val rows = remember(open, Lang.code) { groupUnread(open.items) }
                 Spacer(modifier = Modifier.height(14.dp))
                 Column(
                     modifier = Modifier.padding(start = if (clockHorizontal == 0) 0.dp else 74.dp),
@@ -392,7 +390,7 @@ private fun CountersAndClock(
                         }
                     }
                     if (rows.size > shown.size) {
-                        Text(text = "+ ${rows.size - shown.size} autres applis", color = Color.White, fontSize = 12.sp)
+                        Text(text = tr("+ %s autres applis", rows.size - shown.size), color = Color.White, fontSize = 12.sp)
                     }
                 }
             }
@@ -504,7 +502,7 @@ private fun UndoBar(cleared: List<HubItem>, modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = if (apps.size == 1) "${apps.first()} : effacé" else "Notifications effacées",
+            text = if (apps.size == 1) tr("%s : effacé", apps.first()) else tr("Notifications effacées"),
             color = BbTextPrimary,
             fontSize = 13.sp,
             maxLines = 1,
@@ -512,7 +510,7 @@ private fun UndoBar(cleared: List<HubItem>, modifier: Modifier) {
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = "ANNULER",
+            text = tr("ANNULER"),
             color = BbBlue,
             fontSize = 13.sp,
             letterSpacing = 1.sp,
@@ -583,7 +581,7 @@ internal fun HubItem.isChat() =
 
 /** Nombre de messages reçus depuis votre dernière réponse ; 1 pour un mail ou une notification simple. */
 internal fun HubItem.unreadCount(): Int =
-    if (isChat() && messages.isNotEmpty()) messages.takeLastWhile { !it.startsWith("Vous : ") }.size else 1
+    if (isChat() && messages.isNotEmpty()) messages.takeLastWhile { !isOwnMessage(it) }.size else 1
 
 internal fun groupUnread(unread: List<HubItem>): List<UnreadGroup> =
     unread.groupBy { it.packageName }
@@ -591,16 +589,16 @@ internal fun groupUnread(unread: List<HubItem>): List<UnreadGroup> =
             val count = list.sumOf { it.unreadCount() }
             if (count == 0) return@mapNotNull null
             val noun = when {
-                list.all { it.isMail() } -> "mail"
-                list.all { it.isChat() } -> "message"
-                else -> "notification"
+                list.all { it.isMail() } -> if (count > 1) "%s mails" else "%s mail"
+                list.all { it.isChat() } -> if (count > 1) "%s messages" else "%s message"
+                else -> if (count > 1) "%s notifications" else "%s notification"
             }
             UnreadGroup(
                 packageName = pkg,
                 appLabel = list.first().appLabel,
                 items = list.sortedByDescending { it.timestamp },
                 count = count,
-                countLabel = "$count $noun" + if (count > 1) "s" else ""
+                countLabel = tr(noun, count)
             )
         }
         .sortedByDescending { it.items.first().timestamp }

@@ -12,7 +12,7 @@ import androidx.annotation.RawRes
 
 /** Sons originaux du launcher (synthèse maison, aucun échantillon repris d'ailleurs). */
 internal object LauncherSounds {
-    enum class Tone(val label: String, val fileName: String, @param:RawRes val res: Int, val isRingtone: Boolean = false) {
+    enum class Tone(private val french: String, val fileName: String, @param:RawRes val res: Int, val isRingtone: Boolean = false) {
         PERLE("Perle", "Berry Elite Perle", R.raw.berry_perle),
         GOUTTE("Goutte", "Berry Elite Goutte", R.raw.berry_goutte),
         DUO("Duo", "Berry Elite Duo", R.raw.berry_duo),
@@ -27,7 +27,9 @@ internal object LauncherSounds {
         APPEL_SIGNAL("Appel Signal", "Berry Elite Appel Signal", R.raw.berry_ring_signal, true),
         APPEL_BOIS("Appel Bois", "Berry Elite Appel Bois", R.raw.berry_ring_bois, true),
         APPEL_RADAR("Appel Radar", "Berry Elite Appel Radar", R.raw.berry_ring_radar, true),
-        APPEL_VELOURS("Appel Velours", "Berry Elite Appel Velours", R.raw.berry_ring_velours, true)
+        APPEL_VELOURS("Appel Velours", "Berry Elite Appel Velours", R.raw.berry_ring_velours, true);
+
+        val label: String get() = tr(french)
     }
 
     private var player: MediaPlayer? = null

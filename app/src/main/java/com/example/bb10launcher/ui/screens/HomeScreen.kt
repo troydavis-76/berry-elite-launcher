@@ -1,5 +1,7 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.Lang
+import com.example.bb10launcher.tr
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,9 +41,7 @@ import com.example.bb10launcher.ui.theme.BbTextMuted
 import com.example.bb10launcher.ui.theme.BbTextPrimary
 import com.example.bb10launcher.ui.theme.BbTextSecondary
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun HomeScreen(
@@ -61,11 +61,11 @@ fun HomeScreen(
             delay(15_000L)
         }
     }
-    val timeStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(nowMillis))
+    val timeStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("HH:mm").format(Date(nowMillis))
     }
-    val dateStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("EEEE d MMMM", Locale.FRANCE).format(Date(nowMillis)).uppercase(Locale.FRANCE)
+    val dateStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("EEEE d MMMM").format(Date(nowMillis)).uppercase(Lang.locale)
     }
 
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -128,7 +128,7 @@ fun HomeScreen(
             if (hubUnreadCount > 0) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "‹  $hubUnreadCount non lu" + (if (hubUnreadCount > 1) "s" else "") + " dans le Hub",
+                    text = tr(if (hubUnreadCount > 1) "‹  %s non lus dans le Hub" else "‹  %s non lu dans le Hub", hubUnreadCount),
                     color = hubLineColor,
                     fontSize = 12.sp,
                     letterSpacing = 0.5.sp,
@@ -154,14 +154,14 @@ fun HomeScreen(
             ) {
                 Text(text = "︿", color = BbTextPrimary, fontSize = 16.sp)
                 Text(
-                    text = "TOUTES LES APPLIS",
+                    text = tr("TOUTES LES APPLIS"),
                     color = BbTextMuted,
                     fontSize = 10.sp,
                     letterSpacing = 2.sp
                 )
             }
             Text(
-                text = "Tapez au clavier pour rechercher",
+                text = tr("Tapez au clavier pour rechercher"),
                 color = BbTextMuted,
                 fontSize = 11.sp,
                 letterSpacing = 0.3.sp,

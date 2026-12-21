@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.components
 
+import com.example.bb10launcher.tr
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -65,7 +66,7 @@ fun BatteryBadge(modifier: Modifier = Modifier) {
         else -> BbTextSecondary
     }
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(text = if (charging) "En charge  $value %" else "$value %", color = color, fontSize = 12.sp)
+        Text(text = if (charging) tr("En charge  %s %", value) else "$value %", color = color, fontSize = 12.sp)
         Spacer(modifier = Modifier.width(6.dp))
         Box(
             modifier = Modifier

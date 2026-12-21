@@ -6,7 +6,7 @@ Free, no ads, no data collection. The app does not request the Internet permissi
 
 > Independent project. Not affiliated with, endorsed by or connected to BlackBerry Limited or Unihertz. It contains no BlackBerry logo, icon, font or code.
 
-The interface is currently in French only.
+The interface is available in English, French and Spanish. It follows the phone language (English when the language is not translated), or the one picked in Options > Language.
 
 ## Features
 

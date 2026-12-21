@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import com.example.bb10launcher.ui.components.cutoutSafe
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -98,7 +99,7 @@ fun FramesScreen(
             )
             if (onAdd != null) {
                 Text(
-                    text = "+ AJOUTER",
+                    text = tr("+ AJOUTER"),
                     color = BbBlue,
                     fontSize = 11.sp,
                     letterSpacing = 1.5.sp,

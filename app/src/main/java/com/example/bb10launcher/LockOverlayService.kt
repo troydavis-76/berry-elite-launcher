@@ -154,6 +154,7 @@ class LockOverlayService : AccessibilityService() {
 
     private fun show() {
         if (overlay != null) return
+        Lang.load(applicationContext)
         try {
             val newOwner = OverlayOwner()
             val prefs = getSharedPreferences(LauncherPrefs.PREFS_NAME, Context.MODE_PRIVATE)

@@ -182,6 +182,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK)
         )
+        Lang.load(applicationContext)
         BbWallpaper.init(applicationContext)
         com.example.bb10launcher.data.HubExtras.load(applicationContext)
         BbWallpaper.applyOnce(applicationContext)
@@ -627,9 +628,9 @@ fun BB10LauncherScreen() {
                             DockMark(
                                 description = when (kind) {
                                     PAGE_HUB -> "Hub"
-                                    PAGE_RECENTS -> "Applis récentes"
+                                    PAGE_RECENTS -> tr("Applis récentes")
                                     PAGE_HOME -> "Home"
-                                    else -> "Favoris"
+                                    else -> tr("Favoris")
                                 },
                                 selected = index == page,
                                 glyph = when (kind) {
@@ -719,18 +720,18 @@ fun BB10LauncherScreen() {
                     PAGE_RECENTS -> FramesScreen(
                         compact = true,
                         columns = ui.recentsColumns,
-                        title = "APPLIS RÉCENTES",
+                        title = tr("APPLIS RÉCENTES"),
                         packages = if (hasUsageAccess) recentPackages else emptyList(),
                         appsByPackage = appsByPackage,
                         hubItems = visibleHubItems,
                         readKeys = readKeys,
                         subtitleFor = { pkg -> recentTimes[pkg]?.let { formatAgo(it) } },
                         emptyText = if (hasUsageAccess) {
-                            "Aucune appli utilisée récemment."
+                            tr("Aucune appli utilisée récemment.")
                         } else {
-                            "Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry Elite Launcher."
+                            tr("Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry Elite Launcher.")
                         },
-                        emptyActionLabel = if (hasUsageAccess) null else "AUTORISER",
+                        emptyActionLabel = if (hasUsageAccess) null else tr("AUTORISER"),
                         onEmptyAction = {
                             context.startActivity(
                                 Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
@@ -741,13 +742,13 @@ fun BB10LauncherScreen() {
                         onLongPress = { pkg -> dismissedRecents[pkg] = System.currentTimeMillis() }
                     )
                     PAGE_FAVORITES -> FramesScreen(
-                        title = "FAVORIS",
+                        title = tr("FAVORIS"),
                         packages = pinnedPackages,
                         appsByPackage = appsByPackage,
                         hubItems = visibleHubItems,
                         readKeys = readKeys,
                         subtitleFor = { null },
-                        emptyText = "Aucun favori.\nTouche « + AJOUTER » pour poser une application ou un widget.",
+                        emptyText = tr("Aucun favori.\nTouche « + AJOUTER » pour poser une application ou un widget."),
                         onLaunch = launchAndRecord,
                         onLongPress = { pkg -> prefs.togglePinFrame(pkg) },
                         compact = ui.favoritesCompact,
@@ -838,7 +839,7 @@ fun BB10LauncherScreen() {
                 ) {
                     Text(text = "﹀", color = BbTextSecondary, fontSize = 14.sp)
                     Text(
-                        text = "TOUTES LES APPLIS",
+                        text = tr("TOUTES LES APPLIS"),
                         color = BbTextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Light,
@@ -893,7 +894,7 @@ fun BB10LauncherScreen() {
                             Bb10Dock(
                                 marks = listOf(DockMark("Home", false, Glyph.HOME) { drawerOpen = false }) +
                                     (0 until count).map { i ->
-                                        DockMark("Page ${i + 1}", i == page, number = i + 1) { goTo(i) }
+                                        DockMark(tr("Page %s", i + 1), i == page, number = i + 1) { goTo(i) }
                                     },
                                 onDialer = { AppRepository.launchDialer(context) },
                                 onSearch = {
@@ -1063,9 +1064,9 @@ private fun Bb10BottomNavigationBar(
         ) {
             val labels = mapOf(
                 PAGE_HUB to "HUB",
-                PAGE_RECENTS to "RÉCENTES",
+                PAGE_RECENTS to tr("RÉCENTES"),
                 PAGE_HOME to "HOME",
-                PAGE_FAVORITES to "FAVORIS"
+                PAGE_FAVORITES to tr("FAVORIS")
             )
             pageOrder.forEachIndexed { index, kind ->
                 if (kind == PAGE_HUB && !showHubTab) return@forEachIndexed
@@ -1136,10 +1137,10 @@ private fun Bb10BottomNavigationBar(
 private fun formatAgo(ts: Long): String {
     val diff = (System.currentTimeMillis() - ts) / 60_000L
     return when {
-        diff < 1 -> "à l'instant"
+        diff < 1 -> tr("à l'instant")
         diff < 60 -> "${diff} min"
         diff < 24 * 60 -> "${diff / 60} h"
-        else -> "${diff / (24 * 60)} j"
+        else -> tr("%s j", diff / (24 * 60))
     }
 }
 
@@ -1170,14 +1171,14 @@ private fun Bb10BottomDock(
             verticalAlignment = Alignment.CenterVertically
         ) {
             DockActionButton(
-                label = "Appel",
+                label = tr("Appel"),
                 onClick = onDialer
             ) {
                 BbPhoneIcon(color = BbTextPrimary, size = 21.dp)
             }
 
             DockActionButton(
-                label = "Recherche",
+                label = tr("Recherche"),
                 highlighted = true,
                 onClick = onSearch
             ) {
@@ -1185,7 +1186,7 @@ private fun Bb10BottomDock(
             }
 
             DockActionButton(
-                label = "Photo",
+                label = tr("Photo"),
                 onClick = onCamera
             ) {
                 BbCameraIcon(color = BbTextPrimary, size = 21.dp)

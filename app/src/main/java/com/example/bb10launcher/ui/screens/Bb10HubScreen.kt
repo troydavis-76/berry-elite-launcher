@@ -1,5 +1,7 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.Lang
+import com.example.bb10launcher.tr
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -76,10 +78,8 @@ import com.example.bb10launcher.ui.components.rememberClock
 import com.example.bb10launcher.unreadCount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 internal val Bb10HubHeader = Brush.verticalGradient(listOf(Color(0xFFA63BD0), Color(0xFF5E1F86)))
 private val Paper = Color(0xFFF3F1E6)
@@ -135,14 +135,14 @@ private sealed interface HubLine {
 }
 
 private fun withDateBands(items: List<HubItem>, pinned: Set<String>): List<HubLine> {
-    val dayLabel = SimpleDateFormat("EEEE d MMMM yyyy", Locale.FRANCE)
+    val dayLabel = Lang.dateFormat("EEEE d MMMM yyyy")
     val out = mutableListOf<HubLine>()
     var last = ""
     items.forEach { item ->
         val label = if (HubExtras.conversationId(item) in pinned) {
-            "Épinglées"
+            tr("Épinglées")
         } else {
-            dayLabel.format(Date(item.timestamp)).replaceFirstChar { it.uppercase(Locale.FRANCE) }
+            dayLabel.format(Date(item.timestamp)).replaceFirstChar { it.uppercase(Lang.locale) }
         }
         if (label != last) {
             out += HubLine.Band("band_$label", label)
@@ -194,7 +194,7 @@ fun Bb10HubScreen(
     val accounts = remember(items, readKeys) { buildAccounts(items, readKeys) }
     // Un compte qui n'a plus rien disparaît : on revient à tout le Hub
     val account = accounts.firstOrNull { it.id == accountId }
-    val lines = remember(items, readKeys, unreadOnly, account?.id, pinnedIds) {
+    val lines = remember(items, readKeys, unreadOnly, account?.id, pinnedIds, Lang.code) {
         withDateBands(
             items.filter { (account == null || account.matches(it)) && (!unreadOnly || it.key !in readKeys) },
             pinnedIds
@@ -237,20 +237,20 @@ fun Bb10HubScreen(
                         Column {
                             if (pendingClear.isNotEmpty()) {
                                 Notice(
-                                    if (pendingClear.size > 1) "${pendingClear.size} notifications effacées" else "1 notification effacée",
-                                    "Annuler"
+                                    if (pendingClear.size > 1) tr("%s notifications effacées", pendingClear.size) else tr("1 notification effacée"),
+                                    tr("Annuler")
                                 ) { HubStore.undoClearAll() }
                             }
                             if (!hasAccess) {
-                                Notice("Le Hub a besoin de l'accès aux notifications", "Activer") {
+                                Notice(tr("Le Hub a besoin de l'accès aux notifications"), tr("Activer")) {
                                     context.safeStart(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                                 }
                             }
                             if (nightActive) {
                                 Notice(
-                                    if (nightOverride) "Mode nuit : tout est affiché"
-                                    else "Mode nuit jusqu'à ${nightEndHour}h : conversations épinglées",
-                                    if (nightOverride) "Filtrer" else "Voir tout"
+                                    if (nightOverride) tr("Mode nuit : tout est affiché")
+                                    else tr("Mode nuit jusqu'à %sh : conversations épinglées", nightEndHour),
+                                    if (nightOverride) tr("Filtrer") else tr("Voir tout")
                                 ) { HubExtras.nightOverride.value = !nightOverride }
                             }
                             if (showAgenda && account == null) HubAgendaStrip(LightViolet)
@@ -259,7 +259,7 @@ fun Bb10HubScreen(
                     if (lines.isEmpty()) {
                         item(key = "empty") {
                             Text(
-                                text = if (unreadOnly) "Aucun message non lu." else "Rien de nouveau dans le Hub.",
+                                text = if (unreadOnly) tr("Aucun message non lu.") else tr("Rien de nouveau dans le Hub."),
                                 color = InkSoft,
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(16.dp)
@@ -316,7 +316,7 @@ fun Bb10HubScreen(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        onClickLabel = "Fermer les comptes"
+                        onClickLabel = tr("Fermer les comptes")
                     ) { accountsOpen = false }
             )
         }
@@ -346,14 +346,14 @@ private fun HubHeader(title: String, unreadOnly: Boolean, onUnreadOnly: (Boolean
         )
         Box {
             Text(
-                text = if (unreadOnly) "Non lus ▾" else "Tout ▾",
+                text = if (unreadOnly) tr("Non lus ▾") else tr("Tout ▾"),
                 color = Color.White,
                 fontSize = 16.sp,
                 modifier = Modifier.clickable { menu = true }.padding(horizontal = 10.dp, vertical = 12.dp)
             )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Bar) {
-                MenuLine("Tout") { menu = false; onUnreadOnly(false) }
-                MenuLine("Non lus") { menu = false; onUnreadOnly(true) }
+                MenuLine(tr("Tout")) { menu = false; onUnreadOnly(false) }
+                MenuLine(tr("Non lus")) { menu = false; onUnreadOnly(true) }
             }
         }
     }
@@ -394,7 +394,7 @@ private fun DismissibleRow(key: String, content: @Composable () -> Unit) {
             Box(
                 modifier = Modifier.fillMaxSize().background(Color(0xFFC62828)).padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterEnd
-            ) { Text(text = "Effacer", color = Color.White, fontSize = 14.sp) }
+            ) { Text(text = tr("Effacer"), color = Color.White, fontSize = 14.sp) }
         }
     ) { content() }
 }
@@ -414,7 +414,7 @@ private fun MessageRow(
     var expanded by remember(item.key) { mutableStateOf(false) }
     val expandable = item.messages.size > 1 || item.replyAction != null ||
         item.readAction != null || item.deleteAction != null
-    val time = remember(item.timestamp) { SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(item.timestamp)) }
+    val time = remember(item.timestamp) { Lang.dateFormat("HH:mm").format(Date(item.timestamp)) }
     Column(modifier = Modifier.fillMaxWidth().background(Paper)) {
         Row(
             modifier = Modifier
@@ -460,7 +460,7 @@ private fun MessageRow(
                     modifier = Modifier
                         .width(44.dp)
                         .height(60.dp)
-                        .clickable(onClickLabel = "Répondre et actions") { expanded = !expanded },
+                        .clickable(onClickLabel = tr("Répondre et actions")) { expanded = !expanded },
                     contentAlignment = Alignment.Center
                 ) { Text(text = if (expanded) "▴" else "▾", color = InkSoft, fontSize = 18.sp) }
             }
@@ -523,12 +523,12 @@ private fun AccountsDrawer(
             item(key = "agenda") {
                 AccountRow(
                     Glyph.CALENDAR,
-                    "Agenda",
+                    tr("Agenda"),
                     eventsToday?.let {
                         when (it) {
-                            0 -> "Aujourd'hui : rien de prévu"
-                            1 -> "Aujourd'hui : 1 événement"
-                            else -> "Aujourd'hui : $it événements"
+                            0 -> tr("Aujourd'hui : rien de prévu")
+                            1 -> tr("Aujourd'hui : 1 événement")
+                            else -> tr("Aujourd'hui : %s événements", it)
                         }
                     },
                     0,
@@ -616,15 +616,15 @@ private fun HubBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         BarButton(Glyph.MENU, "Hub", accountsOpen, Modifier.weight(1f), onAccounts)
-        BarButton(Glyph.SEARCH, "Rechercher", false, Modifier.weight(1f), onSearch)
+        BarButton(Glyph.SEARCH, tr("Rechercher"), false, Modifier.weight(1f), onSearch)
         Box(modifier = Modifier.weight(1f)) {
-            BarButton(Glyph.COMPOSE, "Écrire", false, Modifier.fillMaxWidth()) { compose = true }
+            BarButton(Glyph.COMPOSE, tr("Écrire"), false, Modifier.fillMaxWidth()) { compose = true }
             DropdownMenu(expanded = compose, onDismissRequest = { compose = false }, containerColor = Bar) {
-                MenuLine("Nouveau mail") {
+                MenuLine(tr("Nouveau mail")) {
                     compose = false
                     context.safeStart(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")))
                 }
-                MenuLine("Nouveau message texte") {
+                MenuLine(tr("Nouveau message texte")) {
                     compose = false
                     context.safeStart(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")))
                 }
@@ -633,9 +633,9 @@ private fun HubBar(
         Box(modifier = Modifier.width(64.dp)) {
             BarButton(Glyph.MORE, null, false, Modifier.fillMaxWidth()) { more = true }
             DropdownMenu(expanded = more, onDismissRequest = { more = false }, containerColor = Bar) {
-                if (canClear) MenuLine("Tout effacer") { more = false; HubStore.clearAll() }
-                MenuLine("Tout marquer comme lu") { more = false; HubStore.markAllRead() }
-                MenuLine("Options") { more = false; onOptions() }
+                if (canClear) MenuLine(tr("Tout effacer")) { more = false; HubStore.clearAll() }
+                MenuLine(tr("Tout marquer comme lu")) { more = false; HubStore.markAllRead() }
+                MenuLine(tr("Options")) { more = false; onOptions() }
             }
         }
     }
@@ -647,7 +647,7 @@ private fun BarButton(glyph: Glyph, label: String?, selected: Boolean, modifier:
     Column(
         modifier = modifier
             .height(Bb10DockHeight)
-            .clickable(onClickLabel = label ?: "Plus d'actions", onClick = onClick),
+            .clickable(onClickLabel = label ?: tr("Plus d'actions"), onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -662,6 +662,6 @@ private fun Context.safeStart(intent: Intent) {
     try {
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (_: Exception) {
-        Toast.makeText(this, "Aucune application pour ça", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, tr("Aucune application pour ça"), Toast.LENGTH_SHORT).show()
     }
 }

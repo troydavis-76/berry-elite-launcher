@@ -1,5 +1,7 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.Lang
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,9 +59,7 @@ import com.example.bb10launcher.ui.theme.BbTextMuted
 import com.example.bb10launcher.ui.theme.BbTextPrimary
 import com.example.bb10launcher.ui.theme.BbTextSecondary
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ActiveFramesScreen(
@@ -84,11 +84,11 @@ fun ActiveFramesScreen(
         }
     }
 
-    val timeStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("HH:mm", Locale.FRANCE).format(Date(nowMillis))
+    val timeStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("HH:mm").format(Date(nowMillis))
     }
-    val dateStr = remember(nowMillis / 60_000L) {
-        SimpleDateFormat("EEE d MMM", Locale.FRANCE).format(Date(nowMillis))
+    val dateStr = remember(nowMillis / 60_000L, com.example.bb10launcher.Lang.code) {
+        Lang.dateFormat("EEE d MMM").format(Date(nowMillis))
     }
 
     // Construire la liste des cadres actifs : épinglés d'abord, puis récents, sinon apps actives du Hub
@@ -181,9 +181,9 @@ fun ActiveFramesScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (unreadItems.isNotEmpty()) {
-                                "${unreadItems.size} non lu(s) · Peek"
+                                tr("%s non lu(s) · Peek", unreadItems.size)
                             } else {
-                                "Hub à jour"
+                                tr("Hub à jour")
                             },
                             color = if (unreadItems.isNotEmpty()) BbBlue else BbTextSecondary,
                             fontSize = 11.sp,
@@ -258,7 +258,7 @@ fun ActiveFramesScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Épingler une app",
+                                    text = tr("Épingler une app"),
                                     color = BbTextSecondary,
                                     fontSize = 11.sp
                                 )
@@ -424,7 +424,7 @@ private fun ActiveFrameCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isPinned) "ÉPINGLÉ" else "ACTIF",
+                        text = if (isPinned) tr("ÉPINGLÉ") else tr("ACTIF"),
                         color = if (isPinned) BbBlue else BbTextMuted,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold,

@@ -259,8 +259,8 @@ class HubNotificationListenerService : NotificationListenerService() {
         val self = extras.getCharSequence(Notification.EXTRA_SELF_DISPLAY_NAME)?.toString()
         rawMessages(extras).forEach { (sender, text) ->
             result += when {
-                sender.isNullOrBlank() || sender == self -> "Vous : $text"
-                sender != title -> "$sender : $text"
+                sender.isNullOrBlank() || sender == self -> ownMessage(text)
+                sender != title -> if (Lang.code == "fr") "$sender : $text" else "$sender: $text"
                 else -> text
             }
         }
@@ -313,12 +313,13 @@ class HubNotificationListenerService : NotificationListenerService() {
         val readAct = plain.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }
             ?: plain.firstOrNull { a ->
                 val t = titleOf(a)
-                ("lu" in t.split(" ", "'", "’") || "read" in t) && "unread" !in t && "non lu" !in t
+                ("lu" in t.split(" ", "'", "’") || "read" in t || "leíd" in t) &&
+                    "unread" !in t && "non lu" !in t && "no leíd" !in t
             }
         val deleteAct = plain.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_DELETE }
             ?: plain.firstOrNull { a ->
                 val t = titleOf(a)
-                listOf("supprim", "delete", "corbeille", "trash", "effacer").any { it in t }
+                listOf("supprim", "delete", "corbeille", "trash", "effacer", "eliminar", "borrar", "papelera").any { it in t }
             }
             ?: plain.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_ARCHIVE }
             ?: plain.firstOrNull { a -> titleOf(a).let { "archiv" in it } }

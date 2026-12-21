@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.only
@@ -112,7 +113,7 @@ fun HubPeekOverlay(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            text = "Ouvrir Hub →",
+                            text = tr("Ouvrir Hub →"),
                             color = BbBlue,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,

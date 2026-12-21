@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -177,7 +178,7 @@ fun AppGridScreen(
                     onValueChange = { query = it },
                     placeholder = {
                         Text(
-                            text = "Filtrer (${apps.size} apps)...",
+                            text = tr("Filtrer (%s apps)...", apps.size),
                             color = BbTextSecondary,
                             fontSize = 13.sp
                         )
@@ -293,21 +294,21 @@ fun AppGridScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MenuActionRow("Ouvrir") {
+                    MenuActionRow(tr("Ouvrir")) {
                         selectedAppForMenu = null
                         onLaunch(app.packageName)
                     }
                     MenuActionRow(
-                        if (isPinned) "Retirer des favoris" else "Ajouter aux favoris"
+                        if (isPinned) tr("Retirer des favoris") else tr("Ajouter aux favoris")
                     ) {
                         selectedAppForMenu = null
                         onTogglePinFrame(app.packageName)
                     }
                     MenuActionRow(
                         if (assignedKey != null) {
-                            "Raccourci QWERTY (actuel : [$assignedKey])"
+                            tr("Raccourci QWERTY (actuel : [%s])", assignedKey)
                         } else {
-                            "Assigner une touche QWERTY"
+                            tr("Assigner une touche QWERTY")
                         }
                     ) {
                         selectedAppForMenu = null
@@ -316,27 +317,27 @@ fun AppGridScreen(
                     if (foldersEnabled) {
                         val current = folderOf[app.packageName]
                         MenuActionRow(
-                            if (current != null) "Changer de dossier (actuel : $current)" else "Mettre dans un dossier…"
+                            if (current != null) tr("Changer de dossier (actuel : %s)", current) else tr("Mettre dans un dossier…")
                         ) {
                             selectedAppForMenu = null
                             folderPickerFor = app
                         }
                         if (current != null) {
-                            MenuActionRow("Sortir du dossier") {
+                            MenuActionRow(tr("Sortir du dossier")) {
                                 selectedAppForMenu = null
                                 onRemoveFromFolder(app.packageName)
                             }
                         }
                     }
-                    MenuActionRow("Masquer de la grille") {
+                    MenuActionRow(tr("Masquer de la grille")) {
                         selectedAppForMenu = null
                         onHideApp(app.packageName)
                     }
-                    MenuActionRow("Informations sur l'application") {
+                    MenuActionRow(tr("Informations sur l'application")) {
                         selectedAppForMenu = null
                         AppRepository.openAppInfo(context, app.packageName)
                     }
-                    MenuActionRow("Désinstaller", textColor = BbHubRed) {
+                    MenuActionRow(tr("Désinstaller"), textColor = BbHubRed) {
                         selectedAppForMenu = null
                         AppRepository.uninstallApp(context, app.packageName)
                     }
@@ -344,7 +345,7 @@ fun AppGridScreen(
             },
             confirmButton = {
                 TextButton(onClick = { selectedAppForMenu = null }) {
-                    Text("Fermer", color = BbBlue)
+                    Text(tr("Fermer"), color = BbBlue)
                 }
             }
         )
@@ -385,7 +386,7 @@ fun AppGridScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { openFolder = null }) { Text("Fermer", color = BbBlue) }
+                    TextButton(onClick = { openFolder = null }) { Text(tr("Fermer"), color = BbBlue) }
                 }
             )
         }
@@ -396,7 +397,7 @@ fun AppGridScreen(
         AlertDialog(
             onDismissRequest = { folderPickerFor = null },
             containerColor = BbSurfaceElevated,
-            title = { Text(text = "Dossier pour ${app.label}", color = BbTextPrimary, fontSize = 15.sp) },
+            title = { Text(text = tr("Dossier pour %s", app.label), color = BbTextPrimary, fontSize = 15.sp) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     folders.keys.forEach { name ->
@@ -408,7 +409,7 @@ fun AppGridScreen(
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it.take(24) },
-                        placeholder = { Text("Nouveau dossier (ex. Jeux)", color = BbTextSecondary, fontSize = 13.sp) },
+                        placeholder = { Text(tr("Nouveau dossier (ex. Jeux)"), color = BbTextSecondary, fontSize = 13.sp) },
                         singleLine = true,
                         shape = RoundedCornerShape(3.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -429,10 +430,10 @@ fun AppGridScreen(
                             folderPickerFor = null
                         }
                     }
-                ) { Text("Créer", color = BbBlue) }
+                ) { Text(tr("Créer"), color = BbBlue) }
             },
             dismissButton = {
-                TextButton(onClick = { folderPickerFor = null }) { Text("Annuler", color = BbTextSecondary) }
+                TextButton(onClick = { folderPickerFor = null }) { Text(tr("Annuler##dialogue"), color = BbTextSecondary) }
             }
         )
     }

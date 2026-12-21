@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import com.example.bb10launcher.ui.components.cutoutSafe
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -147,7 +148,7 @@ fun UniversalSearchOverlay(
                     onValueChange = { onQueryChange(it.text) },
                     placeholder = {
                         Text(
-                            text = "Recherche BB10 (Just Type)...",
+                            text = tr("Recherche BB10 (Just Type)..."),
                             color = BbTextSecondary,
                             fontSize = 13.sp
                         )
@@ -170,13 +171,13 @@ fun UniversalSearchOverlay(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 TextButton(onClick = onDismiss) {
-                    Text("Annuler", color = BbBlue, fontSize = 13.sp)
+                    Text(tr("Annuler##dialogue"), color = BbBlue, fontSize = 13.sp)
                 }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Entrée = lancer le 1er résultat · Échap = fermer",
+                text = tr("Entrée = lancer le 1er résultat · Échap = fermer"),
                 color = BbTextMuted,
                 fontSize = 11.sp
             )
@@ -189,7 +190,7 @@ fun UniversalSearchOverlay(
                 if (matchingApps.isNotEmpty()) {
                     item(key = "header_apps") {
                         Text(
-                            text = "APPLICATIONS",
+                            text = tr("APPLICATIONS"),
                             color = BbBlue,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -236,7 +237,7 @@ fun UniversalSearchOverlay(
                                 )
                                 if (isFirst) {
                                     Text(
-                                        text = "↵ Entrée",
+                                        text = tr("↵ Entrée"),
                                         color = BbBlue,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold
@@ -302,7 +303,7 @@ fun UniversalSearchOverlay(
                 if (query.isNotBlank()) {
                     item(key = "header_actions") {
                         Text(
-                            text = "ACTIONS RAPIDES",
+                            text = tr("ACTIONS RAPIDES"),
                             color = BbBlue,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -329,7 +330,7 @@ fun UniversalSearchOverlay(
                                     BbPhoneIcon(color = BbBlue, size = 18.dp)
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Text(
-                                        text = "Composer ${query.trim()}",
+                                        text = tr("Composer %s", query.trim()),
                                         color = BbTextPrimary,
                                         fontSize = 13.sp
                                     )
@@ -356,7 +357,7 @@ fun UniversalSearchOverlay(
                                 BbSearchIcon(color = BbBlue, size = 18.dp)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "Rechercher « ${query.trim()} » sur le Web",
+                                    text = tr("Rechercher « %s » sur le Web", query.trim()),
                                     color = BbTextPrimary,
                                     fontSize = 13.sp,
                                     maxLines = 1,

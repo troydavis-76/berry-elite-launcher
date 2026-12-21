@@ -1,5 +1,7 @@
 package com.example.bb10launcher.ui.components
 
+import com.example.bb10launcher.Lang
+import com.example.bb10launcher.tr
 import android.graphics.Bitmap
 import android.graphics.LinearGradient
 import android.graphics.Paint
@@ -50,9 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /** Hauteur de la barre du bas (dock et barre du Hub). */
 val Bb10DockHeight = 56.dp
@@ -122,7 +122,7 @@ fun rememberClock(pattern: String): String {
             delay(10_000L)
         }
     }
-    return remember(now / 60_000L, pattern) { SimpleDateFormat(pattern, Locale.FRANCE).format(Date(now)) }
+    return remember(now / 60_000L, pattern, Lang.code) { Lang.dateFormat(pattern).format(Date(now)) }
 }
 
 @Composable
@@ -286,8 +286,8 @@ fun Bb10Dock(
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        DockButton(Glyph.PHONE, "Téléphone", 27.dp, onDialer)
-        DockButton(Glyph.SEARCH, "Rechercher", 19.dp, onSearch)
+        DockButton(Glyph.PHONE, tr("Téléphone"), 27.dp, onDialer)
+        DockButton(Glyph.SEARCH, tr("Rechercher"), 19.dp, onSearch)
         Row(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             horizontalArrangement = Arrangement.Center,
@@ -324,8 +324,8 @@ fun Bb10Dock(
                 }
             }
         }
-        DockButton(Glyph.GEAR, "Options", 19.dp, onOptions)
-        DockButton(Glyph.CAMERA, "Appareil photo", 28.dp, onCamera)
+        DockButton(Glyph.GEAR, tr("Options"), 19.dp, onOptions)
+        DockButton(Glyph.CAMERA, tr("Appareil photo"), 28.dp, onCamera)
     }
 }
 

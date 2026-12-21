@@ -1,5 +1,7 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.Lang
+import com.example.bb10launcher.tr
 import android.Manifest
 import android.content.ContentUris
 import android.content.Context
@@ -46,9 +48,7 @@ import com.example.bb10launcher.ui.theme.BbTextPrimary
 import com.example.bb10launcher.ui.theme.BbTextSecondary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 internal data class AgendaEvent(val id: Long, val title: String, val begin: Long, val allDay: Boolean)
 
@@ -91,17 +91,17 @@ fun HubAgendaStrip(accent: androidx.compose.ui.graphics.Color = BbBlue) {
             .background(BbSurface)
             .padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
-        Text(text = "AUJOURD'HUI", color = accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
+        Text(text = tr("AUJOURD'HUI"), color = accent, fontSize = 9.sp, letterSpacing = 1.5.sp)
         Spacer(modifier = Modifier.height(3.dp))
         when {
             !granted -> Text(
-                text = "Touchez pour afficher votre agenda du jour",
+                text = tr("Touchez pour afficher votre agenda du jour"),
                 color = BbTextSecondary,
                 fontSize = 12.sp,
                 modifier = Modifier.clickable { askPermission.launch(Manifest.permission.READ_CALENDAR) }
             )
             else -> {
-                val fmt = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
+                val fmt = remember { Lang.dateFormat("HH:mm") }
                 events.take(3).forEach { ev ->
                     Row(
                         modifier = Modifier
@@ -112,7 +112,7 @@ fun HubAgendaStrip(accent: androidx.compose.ui.graphics.Color = BbBlue) {
                     ) {
                         Box(modifier = Modifier.width(62.dp)) {
                             Text(
-                                text = if (ev.allDay) "Journée" else fmt.format(ev.begin),
+                                text = if (ev.allDay) tr("Journée") else fmt.format(ev.begin),
                                 color = BbTextSecondary,
                                 fontSize = 12.sp
                             )
@@ -127,7 +127,7 @@ fun HubAgendaStrip(accent: androidx.compose.ui.graphics.Color = BbBlue) {
                     }
                 }
                 if (events.size > 3) {
-                    Text(text = "+ ${events.size - 3} autres", color = BbTextMuted, fontSize = 10.sp)
+                    Text(text = tr("+ %s autres", events.size - 3), color = BbTextMuted, fontSize = 10.sp)
                 }
             }
         }
@@ -162,7 +162,7 @@ internal fun loadToday(context: Context): List<AgendaEvent> = try {
         while (c.moveToNext()) {
             out += AgendaEvent(
                 id = c.getLong(0),
-                title = c.getString(1)?.takeIf { it.isNotBlank() } ?: "(sans titre)",
+                title = c.getString(1)?.takeIf { it.isNotBlank() } ?: tr("(sans titre)"),
                 begin = c.getLong(2),
                 allDay = c.getInt(3) == 1
             )

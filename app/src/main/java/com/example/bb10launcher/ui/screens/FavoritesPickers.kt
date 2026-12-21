@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
@@ -69,15 +70,15 @@ fun AddFavoriteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = BbSurfaceElevated,
-        title = { Text("Ajouter aux favoris", color = BbTextPrimary, fontSize = 16.sp) },
+        title = { Text(tr("Ajouter aux favoris"), color = BbTextPrimary, fontSize = 16.sp) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                PickerRow("Une application", onPickApp)
-                PickerRow("Un widget", onPickWidget)
+                PickerRow(tr("Une application"), onPickApp)
+                PickerRow(tr("Un widget"), onPickWidget)
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Fermer", color = BbBlue) }
+            TextButton(onClick = onDismiss) { Text(tr("Fermer"), color = BbBlue) }
         }
     )
 }
@@ -107,7 +108,7 @@ fun AppPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = BbSurfaceElevated,
-        title = { Text("Choisir une application", color = BbTextPrimary, fontSize = 16.sp) },
+        title = { Text(tr("Choisir une application"), color = BbTextPrimary, fontSize = 16.sp) },
         text = {
             LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
                 items(apps.filterNot { it.packageName in alreadyPinned }, key = { it.packageName }) { app ->
@@ -126,7 +127,7 @@ fun AppPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Annuler", color = BbBlue) }
+            TextButton(onClick = onDismiss) { Text(tr("Annuler##dialogue"), color = BbBlue) }
         }
     )
 }
@@ -147,10 +148,10 @@ fun WidgetPickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = BbSurfaceElevated,
-        title = { Text("Choisir un widget", color = BbTextPrimary, fontSize = 16.sp) },
+        title = { Text(tr("Choisir un widget"), color = BbTextPrimary, fontSize = 16.sp) },
         text = {
             if (providers.isEmpty()) {
-                Text("Aucun widget disponible.", color = BbTextSecondary, fontSize = 13.sp)
+                Text(tr("Aucun widget disponible."), color = BbTextSecondary, fontSize = 13.sp)
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 440.dp)) {
                     items(providers, key = { it.first.provider.flattenToString() }) { (info, label) ->
@@ -183,7 +184,7 @@ fun WidgetPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Annuler", color = BbBlue) }
+            TextButton(onClick = onDismiss) { Text(tr("Annuler##dialogue"), color = BbBlue) }
         }
     )
 }
@@ -197,7 +198,7 @@ fun FavoriteWidgetCard(
     val context = LocalContext.current
     val density = LocalDensity.current
     val info = remember(widgetId) { AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetId) }
-    val label = remember(info) { info?.loadLabel(context.packageManager) ?: "Widget indisponible" }
+    val label = remember(info) { info?.loadLabel(context.packageManager) ?: tr("Widget indisponible") }
     val heightDp = remember(info) {
         val minPx = info?.minHeight ?: 0
         with(density) { minPx.toDp() }.coerceIn(110.dp, 340.dp)
@@ -207,16 +208,16 @@ fun FavoriteWidgetCard(
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
             containerColor = BbSurfaceElevated,
-            title = { Text("Retirer ce widget ?", color = BbTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Light) },
-            text = { Text("« $label » sera enlevé de Favoris.", color = BbTextSecondary, fontSize = 13.sp) },
+            title = { Text(tr("Retirer ce widget ?"), color = BbTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Light) },
+            text = { Text(tr("« %s » sera enlevé de Favoris.", label), color = BbTextSecondary, fontSize = 13.sp) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRemove = false
                     onRemove()
-                }) { Text("Retirer", color = BbHubRed) }
+                }) { Text(tr("Retirer"), color = BbHubRed) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmRemove = false }) { Text("Annuler", color = BbBlue) }
+                TextButton(onClick = { confirmRemove = false }) { Text(tr("Annuler##dialogue"), color = BbBlue) }
             }
         )
     }
@@ -244,7 +245,7 @@ fun FavoriteWidgetCard(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "RETIRER",
+                text = tr("RETIRER"),
                 color = BbTextMuted,
                 fontSize = 9.sp,
                 letterSpacing = 1.sp,
@@ -272,7 +273,7 @@ fun FavoriteWidgetCard(
                     .height(60.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("L'appli de ce widget n'est plus installée.", color = BbTextMuted, fontSize = 12.sp)
+                Text(tr("L'appli de ce widget n'est plus installée."), color = BbTextMuted, fontSize = 12.sp)
             }
         }
     }

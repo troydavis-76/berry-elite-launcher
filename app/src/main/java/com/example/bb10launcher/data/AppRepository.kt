@@ -1,5 +1,6 @@
 package com.example.bb10launcher.data
 
+import com.example.bb10launcher.tr
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -60,14 +61,14 @@ object AppRepository {
             } else {
                 Toast.makeText(
                     context,
-                    "Impossible d'ouvrir : $packageName",
+                    tr("Impossible d'ouvrir : %s", packageName),
                     Toast.LENGTH_SHORT
                 ).show()
             }
         } catch (e: Exception) {
             Toast.makeText(
                 context,
-                "Erreur : ${e.message}",
+                tr("Erreur : %s", e.message),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -82,7 +83,7 @@ object AppRepository {
             }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "Application Téléphone indisponible", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr("Application Téléphone indisponible"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -92,7 +93,7 @@ object AppRepository {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "Appareil photo indisponible", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr("Appareil photo indisponible"), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -105,7 +106,7 @@ object AppRepository {
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (_: Exception) {
-            Toast.makeText(context, "Navigateur indisponible", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, tr("Navigateur indisponible"), Toast.LENGTH_SHORT).show()
         }
     }
 

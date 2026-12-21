@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_service_label">Berry Elite: pantalla de bloqueo</string>
+    <string name="lock_overlay_description">Muestra la hora, la fecha y los no leídos del Hub sobre la pantalla de bloqueo. El código y la huella de Android siguen activos debajo. Este servicio no lee el contenido de tus pantallas.</string>
+</resources>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lock_overlay_description">Affiche l\'heure, la date et les non lus du Hub par-dessus l\'écran verrouillé. Le code et l\'empreinte Android restent actifs dessous. Ce service ne lit pas le contenu de vos écrans.</string>
+    <string name="lock_service_label">Berry Elite: lock screen</string>
+    <string name="lock_overlay_description">Shows the time, the date and unread Hub items over the lock screen. The Android code and fingerprint stay active underneath. This service does not read the content of your screens.</string>
 </resources>

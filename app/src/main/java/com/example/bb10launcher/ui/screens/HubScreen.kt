@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import com.example.bb10launcher.ui.components.cutoutSafe
 import android.app.ActivityOptions
 import android.app.Notification
@@ -98,10 +99,12 @@ import com.example.bb10launcher.ui.theme.BbTextMuted
 import com.example.bb10launcher.ui.theme.BbTextPrimary
 import com.example.bb10launcher.ui.theme.BbTextSecondary
 
-private enum class HubFilter(val label: String) {
+private enum class HubFilter(private val french: String) {
     ALL("Tous"),
     UNREAD("Non lus"),
-    MESSAGES("Messages")
+    MESSAGES("Messages");
+
+    val label: String get() = tr(french)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -229,7 +232,7 @@ fun HubScreen(
             ) {
                 if (allItems.any { !it.isOngoing }) {
                     HubActionPill(
-                        label = "Tout effacer",
+                        label = tr("Tout effacer"),
                         accent = BbBlue,
                         onClick = { HubStore.clearAll() }
                     )
@@ -237,7 +240,7 @@ fun HubScreen(
                 // L'accès ne s'affiche que s'il manque (sinon : Options > Titan Elite Hub)
                 if (!hasAccess) {
                     HubActionPill(
-                        label = "Activer",
+                        label = tr("Activer"),
                         accent = BbHubRed,
                         onClick = {
                             context.startActivity(
@@ -299,12 +302,12 @@ fun HubScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (pendingClear.size > 1) "${pendingClear.size} notifications effacées" else "1 notification effacée",
+                    text = if (pendingClear.size > 1) tr("%s notifications effacées", pendingClear.size) else tr("1 notification effacée"),
                     color = BbTextPrimary,
                     fontSize = 13.sp,
                     modifier = Modifier.weight(1f)
                 )
-                HubActionPill(label = "Annuler", accent = BbBlue, onClick = { HubStore.undoClearAll() })
+                HubActionPill(label = tr("Annuler"), accent = BbBlue, onClick = { HubStore.undoClearAll() })
             }
         }
         if (showAgenda) HubAgendaStrip()
@@ -320,17 +323,17 @@ fun HubScreen(
             ) {
                 Text(
                     text = if (nightOverride) {
-                        "Mode nuit (tout est affiché)"
+                        tr("Mode nuit (tout est affiché)")
                     } else {
-                        "Mode nuit jusqu'à ${nightEndHour}h : seules les conversations épinglées" +
-                            if (hiddenAtNight > 0) " ($hiddenAtNight masquées)" else ""
+                        tr("Mode nuit jusqu'à %sh : seules les conversations épinglées", nightEndHour) +
+                            if (hiddenAtNight > 0) tr(" (%s masquées)", hiddenAtNight) else ""
                     },
                     color = BbTextSecondary,
                     fontSize = 11.sp,
                     modifier = Modifier.weight(1f)
                 )
                 HubActionPill(
-                    label = if (nightOverride) "Filtrer" else "Voir tout",
+                    label = if (nightOverride) tr("Filtrer") else tr("Voir tout"),
                     accent = BbBlue,
                     onClick = { HubExtras.nightOverride.value = !nightOverride }
                 )
@@ -352,14 +355,14 @@ fun HubScreen(
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(
-                        text = "Accès aux notifications requis",
+                        text = tr("Accès aux notifications requis"),
                         color = BbBlue,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Touchez ici puis activez Berry Elite Launcher pour alimenter le Hub en temps réel.",
+                        text = tr("Touchez ici puis activez Berry Elite Launcher pour alimenter le Hub en temps réel."),
                         color = BbTextPrimary,
                         fontSize = 13.sp
                     )
@@ -378,9 +381,9 @@ fun HubScreen(
             ) {
                 Text(
                     text = if (visibleBaseItems.isEmpty()) {
-                        "Aucune notification récente dans le Hub."
+                        tr("Aucune notification récente dans le Hub.")
                     } else {
-                        "Aucun élément pour ce filtre."
+                        tr("Aucun élément pour ce filtre.")
                     },
                     color = BbTextSecondary,
                     fontSize = 13.sp,
@@ -424,7 +427,7 @@ fun HubScreen(
                                 contentAlignment = Alignment.CenterEnd
                             ) {
                                 Text(
-                                    text = "Effacer",
+                                    text = tr("Effacer"),
                                     color = BbHubRed,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -487,22 +490,22 @@ internal fun HubConversationMenu(item: HubItem, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(text = item.appLabel.uppercase(), color = BbBlue, fontSize = 10.sp, letterSpacing = 1.sp)
-                HubMenuRow(if (pinned) "Désépingler" else "Épingler en haut du Hub") {
+                HubMenuRow(if (pinned) tr("Désépingler") else tr("Épingler en haut du Hub")) {
                     HubExtras.togglePinned(context, item)
                     onDismiss()
                 }
-                HubMenuRow("Mettre en sourdine (ne plus l'afficher)", BbHubRed) {
+                HubMenuRow(tr("Mettre en sourdine (ne plus l'afficher)"), BbHubRed) {
                     HubExtras.mute(context, item)
                     onDismiss()
                 }
-                HubMenuRow("Marquer comme lu") {
+                HubMenuRow(tr("Marquer comme lu")) {
                     HubStore.markRead(item.key)
                     onDismiss()
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Fermer", color = BbBlue) }
+            TextButton(onClick = onDismiss) { Text(tr("Fermer"), color = BbBlue) }
         }
     )
 }
@@ -601,7 +604,7 @@ private fun HubNotificationCard(
                     ) {
                         if (isPinned) {
                             Text(
-                                text = "ÉPINGLÉ · ",
+                                text = tr("ÉPINGLÉ · "),
                                 color = BbBlue,
                                 fontSize = 10.sp,
                                 letterSpacing = 1.sp,
@@ -641,7 +644,7 @@ private fun HubNotificationCard(
                         // Plusieurs messages reçus : on les montre tous (les 6 derniers)
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = "${item.messages.size} MESSAGES",
+                            text = tr("%s MESSAGES", item.messages.size),
                             color = BbTextMuted,
                             fontSize = 9.sp,
                             letterSpacing = 1.sp
@@ -696,9 +699,9 @@ internal fun HubQuickActions(
                 replyText = ""
                 replyOpen = false
                 onReplyFocusChanged(false)
-                replyStatus = "Envoyé ✓"
+                replyStatus = tr("Envoyé ✓")
             } else {
-                replyStatus = "Échec de l'envoi"
+                replyStatus = tr("Échec de l'envoi")
             }
         }
     }
@@ -709,7 +712,7 @@ internal fun HubQuickActions(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onReply != null) {
                     HubActionPill(
-                        label = "↩ Répondre",
+                        label = tr("↩ Répondre"),
                         accent = accent,
                         onClick = {
                             replyOpen = true
@@ -720,14 +723,14 @@ internal fun HubQuickActions(
                 }
                 item.readAction?.let { action ->
                     HubActionPill(
-                        label = "✓ Lu",
+                        label = tr("✓ Lu"),
                         accent = BbTextPrimary,
                         onClick = {
                             if (fireHubAction(context, item, action)) {
                                 // L'appli retire elle-même sa notif une fois l'action faite
                                 HubStore.markRead(item.key)
                             } else {
-                                replyStatus = "Échec"
+                                replyStatus = tr("Échec")
                             }
                         }
                     )
@@ -738,14 +741,14 @@ internal fun HubQuickActions(
                         android.app.Notification.Action.SEMANTIC_ACTION_ARCHIVE ||
                         action.title?.toString()?.lowercase()?.contains("archiv") == true
                     HubActionPill(
-                        label = if (isArchive) "Archiver" else "🗑 Supprimer",
+                        label = if (isArchive) tr("Archiver") else tr("🗑 Supprimer"),
                         accent = BbHubRed,
                         onClick = {
                             if (fireHubAction(context, item, action)) {
                                 // L'appli retire elle-même sa notif une fois l'action faite
                                 HubStore.markRead(item.key)
                             } else {
-                                replyStatus = "Échec"
+                                replyStatus = tr("Échec")
                             }
                         }
                     )
@@ -808,13 +811,13 @@ internal fun HubQuickActions(
                         },
                     decorationBox = { inner ->
                         if (replyText.isEmpty()) {
-                            Text("Votre réponse…", color = BbTextMuted, fontSize = 13.sp)
+                            Text(tr("Votre réponse…"), color = BbTextMuted, fontSize = 13.sp)
                         }
                         inner()
                     }
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                HubActionPill(label = "Envoyer", accent = accent, onClick = sendReply)
+                HubActionPill(label = tr("Envoyer"), accent = accent, onClick = sendReply)
                 Spacer(modifier = Modifier.width(4.dp))
                 HubActionPill(
                     label = "✕",

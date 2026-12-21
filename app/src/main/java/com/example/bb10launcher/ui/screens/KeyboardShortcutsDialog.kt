@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,9 +78,9 @@ fun KeyboardShortcutsDialog(
             Column {
                 Text(
                     text = if (preselectedAppForBinding != null) {
-                        "Assigner une touche à ${preselectedAppForBinding.label}"
+                        tr("Assigner une touche à %s", preselectedAppForBinding.label)
                     } else {
-                        "Clavier QWERTY — Titan 2 Elite"
+                        tr("Clavier QWERTY — Titan 2 Elite")
                     },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -88,9 +89,9 @@ fun KeyboardShortcutsDialog(
                 )
                 Text(
                     text = if (preselectedAppForBinding != null) {
-                        "Touchez une lettre du clavier ci-dessous"
+                        tr("Touchez une lettre du clavier ci-dessous")
                     } else {
-                        "Touchez une lettre pour lui associer une application"
+                        tr("Touchez une lettre pour lui associer une application")
                     },
                     color = BbTextSecondary,
                     fontSize = 11.sp
@@ -171,16 +172,16 @@ fun KeyboardShortcutsDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Lancement direct (appui court)",
+                                text = tr("Lancement direct (appui court)"),
                                 color = BbTextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = if (directShortcutOnShortPress) {
-                                    "Touche assignée = ouvre l'app · Autre = Just Type"
+                                    tr("Touche assignée = ouvre l'app · Autre = Just Type")
                                 } else {
-                                    "Appui court = Just Type · Appui long = raccourci"
+                                    tr("Appui court = Just Type · Appui long = raccourci")
                                 },
                                 color = BbTextSecondary,
                                 fontSize = 10.sp
@@ -218,13 +219,13 @@ fun KeyboardShortcutsDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Écran de verrouillage BB10",
+                                text = tr("Écran de verrouillage BB10"),
                                 color = BbTextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "Heure et notifs au réveil, avant le verrouillage",
+                                text = tr("Heure et notifs au réveil, avant le verrouillage"),
                                 color = BbTextSecondary,
                                 fontSize = 10.sp
                             )
@@ -247,7 +248,7 @@ fun KeyboardShortcutsDialog(
                 // Applications masquées s'il y en a
                 if (hiddenPackages.isNotEmpty()) {
                     Text(
-                        text = "Applications masquées (${hiddenPackages.size})",
+                        text = tr("Applications masquées (%s)", hiddenPackages.size),
                         color = BbTextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -278,7 +279,7 @@ fun KeyboardShortcutsDialog(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Text("Réafficher", color = BbBlue, fontSize = 11.sp)
+                                Text(tr("Réafficher"), color = BbBlue, fontSize = 11.sp)
                             }
                         }
                     }
@@ -287,7 +288,7 @@ fun KeyboardShortcutsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Fermer", color = BbBlue)
+                Text(tr("Fermer"), color = BbBlue)
             }
         }
     )
@@ -300,7 +301,7 @@ fun KeyboardShortcutsDialog(
             titleContentColor = BbTextPrimary,
             title = {
                 Text(
-                    text = "Touche [$keyChar]",
+                    text = tr("Touche [%s]", keyChar),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -325,7 +326,7 @@ fun KeyboardShortcutsDialog(
                                     }
                             ) {
                                 Text(
-                                    text = "Supprimer le raccourci",
+                                    text = tr("Supprimer le raccourci"),
                                     color = BbHubRed,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -372,7 +373,7 @@ fun KeyboardShortcutsDialog(
             },
             confirmButton = {
                 TextButton(onClick = { activeKeyToBind = null }) {
-                    Text("Annuler", color = BbBlue)
+                    Text(tr("Annuler##dialogue"), color = BbBlue)
                 }
             }
         )

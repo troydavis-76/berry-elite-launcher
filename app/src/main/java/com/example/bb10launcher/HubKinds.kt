@@ -8,12 +8,14 @@ import androidx.compose.ui.graphics.Color
 import com.example.bb10launcher.ui.components.Glyph
 
 /** Famille d'une notification : sert aux compteurs (cadres, verrouillage) et au volet des comptes du Hub. */
-internal enum class HubKind(val label: String, val glyph: Glyph, val color: Color) {
+internal enum class HubKind(private val french: String, val glyph: Glyph, val color: Color) {
     CHAT("Discussions", Glyph.CHAT, Color(0xFF3DAA35)),
     MAIL("Mail", Glyph.MAIL, Color(0xFFE3AE00)),
     SMS("Messages texte", Glyph.SMS, Color(0xFF1787C9)),
     CALL("Appels", Glyph.PHONE, Color(0xFF1787C9)),
-    OTHER("Notifications", Glyph.BELL, Color(0xFF6E6E6E))
+    OTHER("Notifications", Glyph.BELL, Color(0xFF6E6E6E));
+
+    val label: String get() = tr(french)
 }
 
 internal object HubKinds {

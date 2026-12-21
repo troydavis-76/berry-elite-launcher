@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,26 +37,26 @@ import com.example.bb10launcher.ui.theme.BbTextSecondary
 fun GestureGuide(settings: UiSettings, onClose: () -> Unit) {
     val steps = buildList {
         if (settings.swipeDownHub) {
-            add("Ouvrir le Hub" to "Glissez vers le bas depuis Home, ou touchez la ligne rouge des non lus.")
+            add(tr("Ouvrir le Hub") to tr("Glissez vers le bas depuis Home, ou touchez la ligne rouge des non lus."))
         } else {
-            add("Ouvrir le Hub" to "Glissez vers la droite jusqu'au volet tout à gauche, ou touchez la ligne rouge des non lus.")
+            add(tr("Ouvrir le Hub") to tr("Glissez vers la droite jusqu'au volet tout à gauche, ou touchez la ligne rouge des non lus."))
         }
         if (settings.peekFromBar) {
-            add("Jeter un œil aux non lus" to "Gardez le doigt appuyé sur HOME, en bas.")
+            add(tr("Jeter un œil aux non lus") to tr("Gardez le doigt appuyé sur HOME, en bas."))
         }
-        add("Toutes les applis" to "Glissez vers le haut depuis Home.")
-        add("Rechercher" to "Tapez directement au clavier, puis Entrée pour lancer le premier résultat.")
+        add(tr("Toutes les applis") to tr("Glissez vers le haut depuis Home."))
+        add(tr("Rechercher") to tr("Tapez directement au clavier, puis Entrée pour lancer le premier résultat."))
         add(
-            "Gérer une appli" to if (settings.drawerFolders) {
-                "Appui long sur l'appli dans Toutes les applis : favori, dossier, raccourci clavier, masquer."
+            tr("Gérer une appli") to if (settings.drawerFolders) {
+                tr("Appui long sur l'appli dans Toutes les applis : favori, dossier, raccourci clavier, masquer.")
             } else {
-                "Appui long sur l'appli dans Toutes les applis : favori, raccourci clavier, masquer."
+                tr("Appui long sur l'appli dans Toutes les applis : favori, raccourci clavier, masquer.")
             }
         )
         if (settings.hubLongPress) {
-            add("Épingler ou couper une conversation" to "Appui long sur un message dans le Hub.")
+            add(tr("Épingler ou couper une conversation") to tr("Appui long sur un message dans le Hub."))
         }
-        add("Réglages" to "Touchez l'icône tout à droite de la barre du bas.")
+        add(tr("Réglages") to tr("Touchez l'icône tout à droite de la barre du bas."))
     }
     Column(
         modifier = Modifier
@@ -67,7 +68,7 @@ fun GestureGuide(settings: UiSettings, onClose: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = "Les gestes à connaître",
+            text = tr("Les gestes à connaître"),
             color = BbTextPrimary,
             fontSize = 19.sp,
             fontWeight = FontWeight.Light,
@@ -96,7 +97,7 @@ fun GestureGuide(settings: UiSettings, onClose: () -> Unit) {
                 }
             }
             Text(
-                text = "À revoir quand vous voulez dans Options, rubrique Aide.",
+                text = tr("À revoir quand vous voulez dans Options, rubrique Aide."),
                 color = BbTextSecondary,
                 fontSize = 11.sp,
                 modifier = Modifier.padding(4.dp)
@@ -112,7 +113,7 @@ fun GestureGuide(settings: UiSettings, onClose: () -> Unit) {
                 .padding(vertical = 11.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "J'AI COMPRIS", color = BbBlack, fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
+            Text(text = tr("J'AI COMPRIS"), color = BbBlack, fontSize = 13.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.sp)
         }
     }
 }

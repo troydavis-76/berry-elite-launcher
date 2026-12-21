@@ -1,5 +1,6 @@
 package com.example.bb10launcher.ui.screens
 
+import com.example.bb10launcher.tr
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -99,10 +100,10 @@ fun Bb10FramesScreen(
                     }
                     if (!hasUsageAccess) {
                         item(key = "access") {
-                            Frame("Applis récentes", Modifier.height(cell), onClick = onGrantAccess) {
+                            Frame(tr("Applis récentes"), Modifier.height(cell), onClick = onGrantAccess) {
                                 Box(Modifier.fillMaxSize().background(Color(0xFF202020)), contentAlignment = Alignment.Center) {
                                     Text(
-                                        text = "Touchez pour autoriser l'accès aux données d'utilisation",
+                                        text = tr("Touchez pour autoriser l'accès aux données d'utilisation"),
                                         color = Color.White,
                                         fontSize = 13.sp,
                                         textAlign = TextAlign.Center,
@@ -159,7 +160,7 @@ private fun Frame(
             )
             if (onClose != null) {
                 Box(
-                    modifier = Modifier.width(42.dp).fillMaxHeight().clickable(onClickLabel = "Retirer", onClick = onClose),
+                    modifier = Modifier.width(42.dp).fillMaxHeight().clickable(onClickLabel = tr("Retirer"), onClick = onClose),
                     contentAlignment = Alignment.Center
                 ) { BbCloseIcon(color = Color(0xFFB0B0B0), size = 14.dp) }
             }
@@ -174,7 +175,7 @@ private fun HubPreview(items: List<HubItem>, readKeys: Set<String>) {
             Text(text = "Hub", color = Color.White, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
         }
         if (items.isEmpty()) {
-            Text(text = "Rien de nouveau", color = Color(0xFF6A6A6A), fontSize = 12.sp, modifier = Modifier.padding(8.dp))
+            Text(text = tr("Rien de nouveau"), color = Color(0xFF6A6A6A), fontSize = 12.sp, modifier = Modifier.padding(8.dp))
         }
         items.take(5).forEach { item ->
             Text(
