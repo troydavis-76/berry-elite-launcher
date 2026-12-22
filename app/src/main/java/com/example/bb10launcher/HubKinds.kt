@@ -22,9 +22,6 @@ internal object HubKinds {
     private var smsPackage: String? = null
     private var dialerPackage: String? = null
 
-    /** Appli SMS par défaut ; sa ligne reste dans le volet des comptes même vide. */
-    val sms: String? get() = smsPackage
-
     fun init(context: Context) {
         try {
             smsPackage = Telephony.Sms.getDefaultSmsPackage(context)

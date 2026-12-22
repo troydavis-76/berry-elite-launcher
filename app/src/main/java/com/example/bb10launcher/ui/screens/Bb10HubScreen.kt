@@ -120,20 +120,11 @@ private data class Account(
         HubKinds.of(item) == kind && (packageName == null || item.packageName == packageName)
 }
 
-private fun buildAccounts(items: List<HubItem>, readKeys: Set<String>, smsLabel: String?): List<Account> {
+private fun buildAccounts(items: List<HubItem>, readKeys: Set<String>): List<Account> {
     val byKind = items.groupBy { HubKinds.of(it) }
     fun unread(list: List<HubItem>) = list.filter { it.key !in readKeys }.sumOf { it.unreadCount() }
     return listOf(HubKind.OTHER, HubKind.CHAT, HubKind.SMS, HubKind.MAIL, HubKind.CALL).flatMap { kind ->
-        val list = byKind[kind]
-        if (list == null) {
-            // Les SMS gardent leur ligne, même sans rien de nouveau, comme sur BB10
-            val sms = HubKinds.sms
-            return@flatMap if (kind == HubKind.SMS && sms != null) {
-                listOf(Account(kind, null, kind.label, smsLabel, 0, sms))
-            } else {
-                emptyList()
-            }
-        }
+        val list = byKind[kind] ?: return@flatMap emptyList()
         val apps = list.groupBy { it.packageName }
         // Plusieurs applis de mail ou de discussion : une ligne chacune
         if (apps.size > 1 && (kind == HubKind.MAIL || kind == HubKind.CHAT)) {
@@ -212,8 +203,7 @@ fun Bb10HubScreen(
     val items = remember(allItems, showOngoing, pinnedIds, mutedIds, nightFiltering) {
         HubExtras.filterForHub(if (showOngoing) allItems else allItems.filterNot { it.isOngoing }, nightFiltering)
     }
-    val smsLabel = HubKinds.sms?.let { appsByPackage[it]?.label }
-    val accounts = remember(items, readKeys, smsLabel, Lang.code) { buildAccounts(items, readKeys, smsLabel) }
+    val accounts = remember(items, readKeys, Lang.code) { buildAccounts(items, readKeys) }
     var peekKey by remember { mutableStateOf<String?>(null) }
     var peekLow by remember { mutableStateOf(false) }
     // Un compte qui n'a plus rien disparaît : on revient à tout le Hub
