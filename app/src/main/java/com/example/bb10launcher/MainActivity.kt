@@ -662,6 +662,7 @@ fun BB10LauncherScreen() {
                         nightActive = nightActive,
                         nightEndHour = ui.nightEnd,
                         newMark = ui.bb10NewMark,
+                        drawerPeek = ui.hubDrawerPeek,
                         onLaunchApp = launchAndRecord,
                         onReplyFocusChanged = { hubReplyFocused = it },
                         onOpenSearch = {

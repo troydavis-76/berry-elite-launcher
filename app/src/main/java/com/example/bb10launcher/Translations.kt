@@ -727,5 +727,9 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
     "MESSAGES RAPIDES" to
         ("QUICK MESSAGES" to "MENSAJES RÁPIDOS"),
     "Touchez un message pour écrire le vôtre. Vide : le message proposé. L'appel est refusé et le message part en SMS normal, selon votre forfait." to
-        ("Tap a message to write your own. Empty: the suggested message. The call is declined and the message is sent as a normal SMS, charged by your plan." to "Toca un mensaje para escribir el tuyo. Vacío: el mensaje propuesto. La llamada se rechaza y el mensaje se envía como SMS normal, según tu tarifa.")
+        ("Tap a message to write your own. Empty: the suggested message. The call is declined and the message is sent as a normal SMS, charged by your plan." to "Toca un mensaje para escribir el tuyo. Vacío: el mensaje propuesto. La llamada se rechaza y el mensaje se envía como SMS normal, según tu tarifa."),
+    "Aperçu en glissant sur les comptes" to
+        ("Preview by sliding over accounts" to "Vista previa al deslizar por las cuentas"),
+    "Dans la colonne noire des comptes, glissez le doigt de haut en bas : les derniers messages du compte sous le doigt s'affichent, sans rien ouvrir ni marquer comme lu." to
+        ("In the black accounts column, slide your finger up and down: the latest messages of the account under your finger appear, without opening anything or marking it as read." to "En la columna negra de cuentas, desliza el dedo de arriba abajo: aparecen los últimos mensajes de la cuenta bajo el dedo, sin abrir nada ni marcarlo como leído.")
 )

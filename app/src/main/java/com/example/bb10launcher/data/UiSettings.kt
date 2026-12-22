@@ -31,6 +31,8 @@ data class UiSettings(
     val hubAgenda: Boolean = true,
     /** Appui long sur un message : épingler / sourdine. */
     val hubLongPress: Boolean = true,
+    /** Colonne des comptes du Hub BB10 : aperçu en glissant le doigt. */
+    val hubDrawerPeek: Boolean = true,
     /** Appui long sur HOME : aperçu (Peek) des non lus. */
     val peekFromBar: Boolean = true,
     /** Dossiers dans Toutes les applis. */
@@ -105,6 +107,7 @@ class UiSettingsStore(context: Context) {
             hideStatusBar = prefs.getBoolean("ui_hide_status_bar", d.hideStatusBar),
             hubAgenda = prefs.getBoolean("ui_hub_agenda", d.hubAgenda),
             hubLongPress = prefs.getBoolean("ui_hub_long_press", d.hubLongPress),
+            hubDrawerPeek = prefs.getBoolean("ui_hub_drawer_peek", d.hubDrawerPeek),
             peekFromBar = prefs.getBoolean("ui_peek_from_bar", d.peekFromBar),
             drawerFolders = prefs.getBoolean("ui_drawer_folders", d.drawerFolders),
             nightMode = prefs.getBoolean("ui_night_mode", d.nightMode),
@@ -141,6 +144,7 @@ class UiSettingsStore(context: Context) {
             .putBoolean("ui_hide_status_bar", s.hideStatusBar)
             .putBoolean("ui_hub_agenda", s.hubAgenda)
             .putBoolean("ui_hub_long_press", s.hubLongPress)
+            .putBoolean("ui_hub_drawer_peek", s.hubDrawerPeek)
             .putBoolean("ui_peek_from_bar", s.peekFromBar)
             .putBoolean("ui_drawer_folders", s.drawerFolders)
             .putBoolean("ui_night_mode", s.nightMode)

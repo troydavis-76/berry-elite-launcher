@@ -14,6 +14,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,6 +51,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +61,10 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +87,7 @@ import com.example.bb10launcher.ui.components.newMark
 import com.example.bb10launcher.ui.components.rememberClock
 import com.example.bb10launcher.unreadCount
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
 import java.util.Date
@@ -109,11 +120,20 @@ private data class Account(
         HubKinds.of(item) == kind && (packageName == null || item.packageName == packageName)
 }
 
-private fun buildAccounts(items: List<HubItem>, readKeys: Set<String>): List<Account> {
+private fun buildAccounts(items: List<HubItem>, readKeys: Set<String>, smsLabel: String?): List<Account> {
     val byKind = items.groupBy { HubKinds.of(it) }
     fun unread(list: List<HubItem>) = list.filter { it.key !in readKeys }.sumOf { it.unreadCount() }
     return listOf(HubKind.OTHER, HubKind.CHAT, HubKind.SMS, HubKind.MAIL, HubKind.CALL).flatMap { kind ->
-        val list = byKind[kind] ?: return@flatMap emptyList()
+        val list = byKind[kind]
+        if (list == null) {
+            // Les SMS gardent leur ligne, même sans rien de nouveau, comme sur BB10
+            val sms = HubKinds.sms
+            return@flatMap if (kind == HubKind.SMS && sms != null) {
+                listOf(Account(kind, null, kind.label, smsLabel, 0, sms))
+            } else {
+                emptyList()
+            }
+        }
         val apps = list.groupBy { it.packageName }
         // Plusieurs applis de mail ou de discussion : une ligne chacune
         if (apps.size > 1 && (kind == HubKind.MAIL || kind == HubKind.CHAT)) {
@@ -163,6 +183,7 @@ fun Bb10HubScreen(
     nightActive: Boolean,
     nightEndHour: Int,
     newMark: Boolean,
+    drawerPeek: Boolean,
     onLaunchApp: (String) -> Unit,
     onReplyFocusChanged: (Boolean) -> Unit,
     onOpenSearch: () -> Unit,
@@ -191,7 +212,10 @@ fun Bb10HubScreen(
     val items = remember(allItems, showOngoing, pinnedIds, mutedIds, nightFiltering) {
         HubExtras.filterForHub(if (showOngoing) allItems else allItems.filterNot { it.isOngoing }, nightFiltering)
     }
-    val accounts = remember(items, readKeys) { buildAccounts(items, readKeys) }
+    val smsLabel = HubKinds.sms?.let { appsByPackage[it]?.label }
+    val accounts = remember(items, readKeys, smsLabel, Lang.code) { buildAccounts(items, readKeys, smsLabel) }
+    var peekKey by remember { mutableStateOf<String?>(null) }
+    var peekLow by remember { mutableStateOf(false) }
     // Un compte qui n'a plus rien disparaît : on revient à tout le Hub
     val account = accounts.firstOrNull { it.id == accountId }
     val lines = remember(items, readKeys, unreadOnly, account?.id, pinnedIds, Lang.code) {
@@ -213,6 +237,11 @@ fun Bb10HubScreen(
                 totalUnread = accounts.sumOf { it.unread },
                 newMark = newMark,
                 modifier = Modifier.width(drawerWidth).fillMaxHeight(),
+                peekEnabled = drawerPeek,
+                onPeek = { key, low ->
+                    peekKey = key
+                    peekLow = low
+                },
                 onSelect = {
                     accountId = it
                     accountsOpen = false
@@ -318,6 +347,20 @@ fun Bb10HubScreen(
                         indication = null,
                         onClickLabel = tr("Fermer les comptes")
                     ) { accountsOpen = false }
+            )
+        }
+        val peeked = peekKey?.let { key ->
+            if (key == "hub") "Hub" to items
+            else accounts.firstOrNull { it.id == key }?.let { a -> a.title to items.filter { a.matches(it) } }
+        }
+        if (open > 0.99f && peeked != null) {
+            PeekCard(
+                title = peeked.first,
+                items = peeked.second,
+                readKeys = readKeys,
+                modifier = Modifier
+                    .align(if (peekLow) Alignment.TopCenter else Alignment.BottomCenter)
+                    .padding(horizontal = 10.dp, vertical = 76.dp)
             )
         }
     }
@@ -497,6 +540,61 @@ private fun MessageRow(
 
 // ---------- Volet des comptes ----------
 
+
+
+/** Aperçu du compte sous le doigt : les derniers messages, sans rien ouvrir ni marquer comme lu. */
+@Composable
+private fun PeekCard(title: String, items: List<HubItem>, readKeys: Set<String>, modifier: Modifier) {
+    val latest = items.sortedByDescending { it.timestamp }.take(4)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0xF2202020))
+            .border(1.dp, Selected, RoundedCornerShape(6.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Text(text = title, color = LightViolet, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (latest.isEmpty()) {
+            Text(
+                text = tr("Rien de nouveau dans le Hub."),
+                color = Color(0xFFA8A8A8),
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+        }
+        latest.forEach { item ->
+            Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(0.5.dp).background(Color(0xFF3A3A3A)))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = item.title.ifEmpty { item.appLabel },
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = if (item.key !in readKeys) FontWeight.Bold else FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = com.example.bb10launcher.ui.components.rememberTimeAgo(item.timestamp),
+                    color = Color(0xFFA8A8A8),
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+            if (item.text.isNotEmpty()) {
+                Text(
+                    text = item.text,
+                    color = Color(0xFFD0D0D0),
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AccountsDrawer(
     accounts: List<Account>,
@@ -504,9 +602,16 @@ private fun AccountsDrawer(
     totalUnread: Int,
     newMark: Boolean,
     modifier: Modifier,
+    peekEnabled: Boolean,
+    onPeek: (key: String?, low: Boolean) -> Unit,
     onSelect: (String?) -> Unit
 ) {
     val context = LocalContext.current
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    var peekKey by remember { mutableStateOf<String?>(null) }
+    val currentOnPeek by rememberUpdatedState(onPeek)
     val time = rememberClock("HH:mm")
     val eventsToday by produceState<Int?>(null) {
         value = if (!hasCalendarPermission(context)) null else withContext(Dispatchers.IO) { loadToday(context).size }
@@ -515,10 +620,26 @@ private fun AccountsDrawer(
         Box(Modifier.fillMaxWidth().height(HeaderHeight).cutoutSafe(), contentAlignment = Alignment.CenterStart) {
             Text(text = time, color = Color.White, fontSize = 18.sp, modifier = Modifier.padding(start = 10.dp))
         }
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            item(key = "hub") { AccountRow(Glyph.MENU, "Hub", null, totalUnread, selectedId == null, newMark) { onSelect(null) } }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .weight(1f)
+                .then(if (peekEnabled) Modifier.peekGesture(listState, scope) { key, low ->
+                    if (key != peekKey) {
+                        peekKey = key
+                        if (key != null) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                    currentOnPeek(key, low)
+                } else Modifier)
+        ) {
+            item(key = "hub") {
+                AccountRow(Glyph.MENU, "Hub", null, totalUnread, selectedId == null, newMark, peeked = peekKey == "hub") { onSelect(null) }
+            }
             items(accounts, key = { it.id }) { a ->
-                AccountRow(a.kind.glyph, a.title, a.subtitle, a.unread, selectedId == a.id, newMark, a.iconPackage) { onSelect(a.id) }
+                AccountRow(
+                    a.kind.glyph, a.title, a.subtitle, a.unread, selectedId == a.id, newMark, a.iconPackage,
+                    peeked = peekKey == a.id
+                ) { onSelect(a.id) }
             }
             item(key = "agenda") {
                 AccountRow(
@@ -556,13 +677,20 @@ private fun AccountRow(
     selected: Boolean,
     newMark: Boolean = false,
     iconPackage: String? = null,
+    peeked: Boolean = false,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(72.dp)
-            .background(if (selected) Selected else Color.Transparent)
+            .background(
+                when {
+                    peeked -> Color(0xFF4A2A60)
+                    selected -> Selected
+                    else -> Color.Transparent
+                }
+            )
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -594,6 +722,64 @@ private fun AccountRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+    }
+}
+
+/**
+ * Glisser le doigt de haut en bas sur les comptes montre l'aperçu de celui qui est dessous.
+ * Le geste est pris avant la liste : il ne fait ni défiler à la main ni ouvrir de compte.
+ * Près du haut ou du bas, la liste défile toute seule pour atteindre les autres comptes.
+ */
+private fun Modifier.peekGesture(
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    scope: kotlinx.coroutines.CoroutineScope,
+    onPeek: (key: String?, low: Boolean) -> Unit
+): Modifier = pointerInput(listState) {
+    val slop = viewConfiguration.touchSlop
+    val edge = 56.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var claimed = false
+        var y = down.position.y
+        var autoScroll: kotlinx.coroutines.Job? = null
+        fun keyAt(pos: Float): String? = listState.layoutInfo.visibleItemsInfo
+            .firstOrNull { pos >= it.offset && pos < it.offset + it.size }?.key as? String
+        fun report() {
+            val key = keyAt(y)?.takeIf { it != "agenda" }
+            onPeek(key, y > size.height / 2f)
+        }
+        try {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+                val total = change.position - down.position
+                if (!claimed) {
+                    if (kotlin.math.abs(total.x) > slop && kotlin.math.abs(total.x) > kotlin.math.abs(total.y)) break
+                    if (kotlin.math.abs(total.y) > slop) claimed = true
+                }
+                if (!claimed) continue
+                change.consume()
+                y = change.position.y
+                report()
+                val speed = when {
+                    y < edge -> -(edge - y) / 4f
+                    y > size.height - edge -> (y - (size.height - edge)) / 4f
+                    else -> 0f
+                }
+                autoScroll?.cancel()
+                autoScroll = if (speed == 0f) null else scope.launch {
+                    while (true) {
+                        listState.scrollBy(speed)
+                        report()
+                        kotlinx.coroutines.delay(16)
+                    }
+                }
+            }
+        } finally {
+            autoScroll?.cancel()
+            if (claimed) onPeek(null, false)
         }
     }
 }

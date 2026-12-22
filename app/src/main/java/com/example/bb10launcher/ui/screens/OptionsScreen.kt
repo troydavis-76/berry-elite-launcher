@@ -215,6 +215,8 @@ fun OptionsScreen(
                     )
                     SwitchRow(tr("Agenda du jour en haut du Hub"), settings.hubAgenda) { v -> onUpdate { it.copy(hubAgenda = v) } }
                     SwitchRow(tr("Appui long : épingler / sourdine"), settings.hubLongPress) { v -> onUpdate { it.copy(hubLongPress = v) } }
+                    SwitchRow(tr("Aperçu en glissant sur les comptes"), settings.hubDrawerPeek) { v -> onUpdate { it.copy(hubDrawerPeek = v) } }
+                    Hint(tr("Dans la colonne noire des comptes, glissez le doigt de haut en bas : les derniers messages du compte sous le doigt s'affichent, sans rien ouvrir ni marquer comme lu."))
                     MutedRow()
                     NotificationAccessRow()
                 }
