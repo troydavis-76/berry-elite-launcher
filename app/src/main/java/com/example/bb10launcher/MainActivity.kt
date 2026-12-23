@@ -279,8 +279,10 @@ fun BB10LauncherScreen() {
     val hubItems by HubStore.items.collectAsStateWithLifecycle()
     val readKeys by HubStore.readKeys.collectAsStateWithLifecycle()
 
-    val visibleApps = remember(allApps, hiddenPackages) {
+    val demoApps by HubStore.demoApps.collectAsStateWithLifecycle()
+    val visibleApps = remember(allApps, hiddenPackages, demoApps) {
         allApps.filterNot { it.packageName in hiddenPackages }
+            .filter { app -> demoApps?.contains(app.packageName) ?: true }
     }
     val appsByPackage = remember(allApps) {
         allApps.associateBy { it.packageName }
@@ -362,9 +364,10 @@ fun BB10LauncherScreen() {
             }
         }
     }
-    val recentPackages = remember(recentApps, dismissedRecents.toMap()) {
+    val recentPackages = remember(recentApps, dismissedRecents.toMap(), demoApps) {
         recentApps
             .filter { (pkg, ts) -> (dismissedRecents[pkg] ?: 0L) < ts }
+            .filter { (pkg, _) -> demoApps?.contains(pkg) ?: true }
             .map { it.first }
             .take(ui.recentsMax)
     }

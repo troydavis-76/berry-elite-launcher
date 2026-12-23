@@ -46,6 +46,15 @@ class DemoReceiver : BroadcastReceiver() {
                 Notification.CATEGORY_EMAIL),
             item("8", "com.snapchat.android", "Snapchat", "Inès", "Inès t'a envoyé un snap", 190, Notification.CATEGORY_SOCIAL)
         )
-        HubStore.startDemo(items)
+        // Applis ordinaires seulement dans « Toutes les applis » (rien de personnel à l'image)
+        val apps = setOf(
+            "com.google.android.calendar", "com.google.android.calculator", "com.android.chrome",
+            "com.google.android.contacts", "com.android.deskclock", "com.google.android.apps.messaging",
+            "com.google.android.dialer", "com.android.settings", "org.fossify.gallery", "com.whatsapp",
+            "org.telegram.messenger", "com.snapchat.android", "com.google.android.apps.maps",
+            "net.thunderbird.android", "org.mozilla.firefox", "org.fossify.filemanager",
+            "com.google.android.keep", "com.mediatek.camera", "com.android.soundrecorder", "com.android.fmradio"
+        )
+        HubStore.startDemo(items, apps)
     }
 }

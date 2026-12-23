@@ -63,7 +63,12 @@ object HubStore {
     private var demo = false
     private var readBeforeDemo: Set<String> = emptySet()
 
-    fun startDemo(fake: List<HubItem>) {
+    /** Mode démo : seules ces applis sont montrées (null = toutes, comme d'habitude). */
+    private val _demoApps = MutableStateFlow<Set<String>?>(null)
+    val demoApps: StateFlow<Set<String>?> = _demoApps.asStateFlow()
+
+    fun startDemo(fake: List<HubItem>, apps: Set<String>? = null) {
+        _demoApps.value = apps
         if (!demo) {
             clearHandler.removeCallbacks(commitClear)
             commitPendingClear()
@@ -76,6 +81,7 @@ object HubStore {
     }
 
     fun stopDemo() {
+        _demoApps.value = null
         if (!demo) return
         clearHandler.removeCallbacks(commitClear)
         demo = false
