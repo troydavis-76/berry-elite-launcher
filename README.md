@@ -41,11 +41,17 @@ On recent Android versions, an APK installed outside a store may need *App info 
 Open the project in Android Studio, or:
 
 ```
-./gradlew assembleDebug
+./gradlew assembleFullDebug
 ```
+
+Two flavors: `full` (everything) and `play` (Google Play: no call log, quick replies open the messaging app). Release id: `io.github.troydavis_76.berryelite`.
 
 Minimum: Android 8.0 (API 26). Release builds are signed only if `~/BerryEliteCle/signature.properties` exists (`storeFile`, `storePassword`, `keyAlias`).
 
 ## Status
 
 Early test version, tried on a single phone model so far.
+
+## License
+
+GNU General Public License v3.0 only. See [LICENSE](LICENSE).

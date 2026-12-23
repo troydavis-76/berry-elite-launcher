@@ -13,7 +13,7 @@ val signing = Properties().apply {
 
 androidComponents {
     // Public builds have their own id; debug builds keep the historical one
-    onVariants(selector().withBuildType("release")) { it.applicationId.set("com.berryelite.launcher") }
+    onVariants(selector().withBuildType("release")) { it.applicationId.set("io.github.troydavis_76.berryelite") }
 }
 
 android {
@@ -60,6 +60,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    // F-Droid : pas de bloc de dépendances chiffré par Google dans l'APK
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
     buildFeatures {
         compose = true
