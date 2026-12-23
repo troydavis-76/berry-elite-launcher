@@ -73,7 +73,9 @@ class CallOverlay(private val service: LockOverlayService) {
     private val watch = object : Runnable {
         override fun run() {
             if (info?.preview != false) return
-            if (!isRinging()) hide() else handler.postDelayed(this, WATCH_MS)
+            if (!isRinging()) return hide()
+            info?.let { if (it.number.isEmpty()) numberFromDialer(it) }
+            handler.postDelayed(this, WATCH_MS)
         }
     }
     private val autoHide = Runnable { hide() }
@@ -144,7 +146,8 @@ class CallOverlay(private val service: LockOverlayService) {
         try {
             val newOwner = LockOverlayService.OverlayOwner()
             val replies = quickReplies(service)
-            val canSendSms = call.preview || granted(service, Manifest.permission.SEND_SMS)
+            // Sans envoi direct (version Play Store), la réponse ouvre l'appli de messages, texte déjà écrit
+            val canSendSms = true
             val newView = ComposeView(service).apply {
                 setViewTreeLifecycleOwner(newOwner)
                 setViewTreeSavedStateRegistryOwner(newOwner)
@@ -196,6 +199,7 @@ class CallOverlay(private val service: LockOverlayService) {
         handler.removeCallbacks(watch)
         handler.removeCallbacks(autoHide)
         info = null
+        lastDialerTitle = ""
         val old = view ?: return
         view = null
         try {
@@ -294,7 +298,7 @@ class CallOverlay(private val service: LockOverlayService) {
     private fun reply(call: CallInfo, text: String) {
         val number = call.number
         if (!decline(call) || call.preview || number.isEmpty()) return
-        sendSms(number, text)
+        if (granted(service, Manifest.permission.SEND_SMS)) sendSms(number, text) else openSms(number, text)
     }
 
     private fun sendSms(number: String, text: String) {
@@ -352,6 +356,39 @@ class CallOverlay(private val service: LockOverlayService) {
         }
     }
 
+    /**
+     * Sans le journal d'appels (version Play Store), Android ne donne pas le numéro :
+     * on le prend dans la notification de l'appli Téléphone (le numéro lui-même, ou le nom d'un contact).
+     */
+    private fun numberFromDialer(call: CallInfo) {
+        val title = HubStore.items.value
+            .firstOrNull { it.packageName == call.dialer && it.category == android.app.Notification.CATEGORY_CALL }
+            ?.title?.trim().orEmpty()
+        if (title.isEmpty() || title == lastDialerTitle) return
+        lastDialerTitle = title
+        val digits = title.filter { it.isDigit() || it == '+' }
+        if (digits.count { it.isDigit() } >= 6 && title.all { it.isDigit() || it in "+ -().\u00A0" }) {
+            call.number = digits
+            lookUp(call, digits)
+            return
+        }
+        if (!granted(service, Manifest.permission.READ_CONTACTS)) return
+        thread(name = "call-name") {
+            try {
+                val found = service.contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                    "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} = ?",
+                    arrayOf(title), null
+                )?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: return@thread
+                handler.post { if (call.number.isEmpty()) { call.number = found; lookUp(call, found) } }
+            } catch (e: Exception) {
+                Log.w(TAG, "name lookup failed: ${e.message}")
+            }
+        }
+    }
+    private var lastDialerTitle = ""
+
     /** Nom et photo du contact, cherchés hors du fil d'affichage : l'écran n'attend pas. */
     private fun lookUp(call: CallInfo, number: String) {
         if (!granted(service, Manifest.permission.READ_CONTACTS)) return
@@ -386,18 +423,29 @@ class CallOverlay(private val service: LockOverlayService) {
         /** Sans elles, l'écran d'appel ne s'affiche pas. */
         private val required = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.ANSWER_PHONE_CALLS)
 
-        val permissions: Array<String> = (required + listOf(
+        private val wanted = required + listOf(
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.SEND_SMS
-        )).toTypedArray()
+        )
+
+        /** Seulement celles que cette version déclare (la version Play Store n'a ni journal d'appels ni SMS). */
+        fun permissions(context: Context): Array<String> {
+            val declared = try {
+                context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+                    .requestedPermissions.orEmpty().toSet()
+            } catch (_: Exception) {
+                wanted.toSet()
+            }
+            return wanted.filter { it in declared }.toTypedArray()
+        }
 
         fun granted(context: Context, permission: String) =
             context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
         fun hasRequired(context: Context) = required.all { granted(context, it) }
 
-        fun hasAll(context: Context) = permissions.all { granted(context, it) }
+        fun hasAll(context: Context) = permissions(context).all { granted(context, it) }
 
         val replyKeys = listOf("call_reply_1", "call_reply_2", "call_reply_3")
 

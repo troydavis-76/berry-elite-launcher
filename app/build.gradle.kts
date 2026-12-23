@@ -42,6 +42,12 @@ android {
             }
         }
     }
+    // full : APK partagé à la main, avec tout. play : Play Store, sans journal d'appels ni envoi de SMS
+    flavorDimensions += "store"
+    productFlavors {
+        create("full") { dimension = "store" }
+        create("play") { dimension = "store" }
+    }
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")

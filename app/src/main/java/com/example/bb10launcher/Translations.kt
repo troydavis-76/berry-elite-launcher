@@ -731,5 +731,11 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
     "Aperçu en glissant sur les comptes" to
         ("Preview by sliding over accounts" to "Vista previa al deslizar por las cuentas"),
     "Dans la colonne noire des comptes, glissez le doigt de haut en bas : les derniers messages du compte sous le doigt s'affichent, sans rien ouvrir ni marquer comme lu." to
-        ("In the black accounts column, slide your finger up and down: the latest messages of the account under your finger appear, without opening anything or marking it as read." to "En la columna negra de cuentas, desliza el dedo de arriba abajo: aparecen los últimos mensajes de la cuenta bajo el dedo, sin abrir nada ni marcarlo como leído.")
+        ("In the black accounts column, slide your finger up and down: the latest messages of the account under your finger appear, without opening anything or marking it as read." to "En la columna negra de cuentas, desliza el dedo de arriba abajo: aparecen los últimos mensajes de la cuenta bajo el dedo, sin abrir nada ni marcarlo como leído."),
+    "Service d'accessibilité" to
+        ("Accessibility service" to "Servicio de accesibilidad"),
+    "Continuer" to
+        ("Continue" to "Continuar"),
+    "Berry Elite Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité." to
+        ("Berry Elite Launcher uses the Android accessibility service only to show its lock screen and call screen on top of other apps. It does not read screen content, does not act in other apps and sends no data. You can turn it off at any time in Accessibility settings." to "Berry Elite Launcher usa el servicio de accesibilidad de Android solo para mostrar su pantalla de bloqueo y su pantalla de llamada encima de otras apps. No lee el contenido de la pantalla, no actúa en otras apps y no envía ningún dato. Puedes desactivarlo en cualquier momento en los ajustes de Accesibilidad."),
 )

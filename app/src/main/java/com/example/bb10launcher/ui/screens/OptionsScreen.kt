@@ -579,16 +579,49 @@ private fun LockScreenRows(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     }
     SwitchRow(tr("Écran de verrouillage façon BB10"), enabled, onToggle)
     if (enabled && !allowed) {
-        ActionRow(tr("Autoriser dans Accessibilité"), {
-            context.startActivity(
-                android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }, danger = true)
+        AccessibilityRow()
         Hint(tr("Dans la liste, ouvrez « %s » et activez-le.", context.getString(com.example.bb10launcher.R.string.lock_service_label)))
     } else {
         Hint(tr("Heure, date et non lus par-dessus le verrouillage Android, qui reste actif dessous."))
     }
+}
+
+/**
+ * « Autoriser dans Accessibilité », précédé de l'explication que Google Play exige :
+ * à quoi sert le service, et ce qu'il ne fait pas.
+ */
+@Composable
+private fun AccessibilityRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var explain by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    ActionRow(tr("Autoriser dans Accessibilité"), { explain = true }, danger = true)
+    if (!explain) return
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { explain = false },
+        containerColor = com.example.bb10launcher.ui.theme.BbSurfaceElevated,
+        titleContentColor = com.example.bb10launcher.ui.theme.BbTextPrimary,
+        textContentColor = com.example.bb10launcher.ui.theme.BbTextSecondary,
+        title = { Text(tr("Service d'accessibilité")) },
+        text = {
+            Text(
+                tr("Berry Elite Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité.")
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                explain = false
+                context.startActivity(
+                    android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }) { Text(tr("Continuer"), color = com.example.bb10launcher.ui.theme.BbBlue) }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = { explain = false }) {
+                Text(tr("Annuler"), color = com.example.bb10launcher.ui.theme.BbTextSecondary)
+            }
+        }
+    )
 }
 
 /** Écran d'appel : l'interrupteur, les autorisations Android, un aperçu et les messages rapides. */
@@ -615,17 +648,12 @@ private fun CallScreenRows(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     }
     SwitchRow(tr("Écran d'appel façon BB10"), enabled) { v ->
         onToggle(v)
-        if (v && !allowed) ask.launch(CallOverlay.permissions)
+        if (v && !allowed) ask.launch(CallOverlay.permissions(context))
     }
     Hint(tr("S'affiche quand le téléphone sonne. Glissez le rond à gauche pour décrocher, à droite pour refuser. Votre appli Téléphone continue de gérer l'appel."))
     if (!enabled) return
     if (!service) {
-        ActionRow(tr("Autoriser dans Accessibilité"), {
-            context.startActivity(
-                android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
-        }, danger = true)
+        AccessibilityRow()
         Hint(tr("Dans la liste, ouvrez « %s » et activez-le.", context.getString(com.example.bb10launcher.R.string.lock_service_label)))
     }
     if (!allowed) {
@@ -639,7 +667,7 @@ private fun CallScreenRows(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                     )
                 )
             } else {
-                ask.launch(CallOverlay.permissions)
+                ask.launch(CallOverlay.permissions(context))
             }
         }, danger = true)
         Hint(tr("Téléphone : décrocher et refuser. Journal d'appels : connaître le numéro. Contacts : nom et photo. SMS : messages rapides. Rien ne quitte le téléphone, sauf le message que vous choisissez."))
