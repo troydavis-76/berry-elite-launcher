@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Version de test seulement : mode démo pour filmer le launcher sans vraies notifications -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Seul adb (qui a DUMP) peut l'appeler -->
+        <receiver
+            android:name=".DemoReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.example.bb10launcher.DEMO" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

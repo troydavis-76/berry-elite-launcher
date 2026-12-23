@@ -55,7 +55,38 @@ object HubStore {
         }
     }
 
+    /**
+     * Mode démo (version de test, pour filmer) : le Hub montre de faux messages.
+     * Pendant ce temps, rien n'est effacé côté Android ; à l'arrêt, on relit les vraies notifications.
+     */
+    @Volatile
+    private var demo = false
+    private var readBeforeDemo: Set<String> = emptySet()
+
+    fun startDemo(fake: List<HubItem>) {
+        if (!demo) {
+            clearHandler.removeCallbacks(commitClear)
+            commitPendingClear()
+            readBeforeDemo = _readKeys.value
+        }
+        demo = true
+        _pendingClear.value = emptyList()
+        _items.value = fake.sortedByDescending { it.timestamp }
+        _readKeys.value = emptySet()
+    }
+
+    fun stopDemo() {
+        if (!demo) return
+        clearHandler.removeCallbacks(commitClear)
+        demo = false
+        _pendingClear.value = emptyList()
+        _items.value = emptyList()
+        serviceRef?.get()?.reload()
+        _readKeys.value = readBeforeDemo.intersect(_items.value.mapTo(mutableSetOf()) { it.key })
+    }
+
     fun upsert(item: HubItem) {
+        if (demo) return
         // Un nouveau message arrivé pendant le délai d'annulation ne doit pas être effacé
         forgetPending(item.key)
         val current = _items.value.filterNot { it.key == item.key }
@@ -65,12 +96,14 @@ object HubStore {
     }
 
     fun remove(key: String) {
+        if (demo && !key.startsWith("demo:")) return
         forgetPending(key)
         _items.value = _items.value.filterNot { it.key == key }
         _readKeys.value = _readKeys.value - key
     }
 
     fun setAll(newItems: List<HubItem>) {
+        if (demo) return
         val pendingKeys = _pendingClear.value.mapTo(mutableSetOf()) { it.key }
         _items.value = newItems.filterNot { it.key in pendingKeys }.sortedByDescending { it.timestamp }
         val activeKeys = newItems.mapTo(mutableSetOf()) { it.key }
@@ -132,6 +165,7 @@ object HubStore {
     private fun commitPendingClear() {
         val toCancel = _pendingClear.value
         _pendingClear.value = emptyList()
+        if (demo) return
         val service = serviceRef?.get() ?: return
         toCancel.forEach { item ->
             try {
@@ -147,6 +181,7 @@ object HubStore {
 
     fun dismiss(key: String) {
         remove(key)
+        if (demo) return
         try {
             serviceRef?.get()?.cancelNotification(key)
         } catch (_: Exception) {
@@ -191,6 +226,15 @@ class HubNotificationListenerService : NotificationListenerService() {
         nightHandler.post(nightTick)
         val initial = activeNotifications.orEmpty().mapNotNull { it.toHubItem() }
         HubStore.setAll(initial)
+    }
+
+    /** Relit toutes les notifications présentes (fin du mode démo). */
+    internal fun reload() {
+        try {
+            HubStore.setAll(activeNotifications.orEmpty().mapNotNull { it.toHubItem() })
+        } catch (e: Exception) {
+            Log.w("BB10Hub", "reload failed: ${e.message}")
+        }
     }
 
     override fun onListenerDisconnected() {
