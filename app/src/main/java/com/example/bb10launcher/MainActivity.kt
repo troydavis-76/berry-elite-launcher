@@ -733,7 +733,7 @@ fun BB10LauncherScreen() {
                         emptyText = if (hasUsageAccess) {
                             tr("Aucune appli utilisée récemment.")
                         } else {
-                            tr("Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry Elite Launcher.")
+                            tr("Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry B Launcher.")
                         },
                         emptyActionLabel = if (hasUsageAccess) null else tr("AUTORISER"),
                         onEmptyAction = {

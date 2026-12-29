@@ -114,14 +114,17 @@ fun AppGridScreen(
         }
         val cells: List<Any> = shownFolders + if (showFolders) apps.filterNot { it.packageName in folderOf } else apps
         androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Écran large (tablette, pliable ouvert, paysage) : plus de colonnes que le réglage, tuiles d'environ 96 dp.
+        val pageColumns = maxOf(columns, ((maxWidth - 28.dp) / 96.dp).toInt())
         // Écran presque carré (Titan) : 4 rangées. Écran allongé : autant de rangées que la hauteur permet,
-        // pour garder des tuiles à peu près carrées au lieu de les étirer.
-        val pageRows = remember(maxWidth, maxHeight, columns) {
-            val tileWidth = (maxWidth - 28.dp - 8.dp * (columns - 1)) / columns
+        // pour garder des tuiles à peu près carrées au lieu de les étirer. Paysage : 2 rangées minimum.
+        val pageRows = remember(maxWidth, maxHeight, pageColumns) {
+            val tileWidth = (maxWidth - 28.dp - 8.dp * (pageColumns - 1)) / pageColumns
             val gridHeight = maxHeight - Bb10TilePagerReserve
-            ((gridHeight + 8.dp) / (tileWidth * 1.15f + 8.dp)).toInt().coerceIn(PAGE_ROWS, PAGE_ROWS_MAX)
+            val minRows = if (maxHeight >= maxWidth * 0.8f) PAGE_ROWS else 2
+            ((gridHeight + 8.dp) / (tileWidth * 1.15f + 8.dp)).toInt().coerceIn(minRows, PAGE_ROWS_MAX)
         }
-        val pages = cells.chunked(columns * pageRows)
+        val pages = cells.chunked(pageColumns * pageRows)
         val pagerState = androidx.compose.foundation.pager.rememberPagerState { pages.size.coerceAtLeast(1) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         Column(modifier = Modifier.fillMaxSize()) {
@@ -130,10 +133,10 @@ fun AppGridScreen(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    val rows = pages.getOrNull(page).orEmpty().chunked(columns)
+                    val rows = pages.getOrNull(page).orEmpty().chunked(pageColumns)
                     repeat(pageRows) { r ->
                         Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            repeat(columns) { c ->
+                            repeat(pageColumns) { c ->
                                 Box(modifier = Modifier.weight(1f)) {
                                     when (val cell = rows.getOrNull(r)?.getOrNull(c)) {
                                         is AppItem -> Bb10Tile(
@@ -494,7 +497,11 @@ private fun Bb10Tile(
                     }
                 }
             } else {
-                icons.firstOrNull()?.let { Image(it.iconBitmap, contentDescription = null, modifier = Modifier.size(58.dp)) }
+                // 58 dp, réduit seulement si la tuile est trop étroite (petit écran, beaucoup de colonnes)
+                androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+                    val iconSize = minOf(58.dp, maxWidth - 8.dp)
+                    icons.firstOrNull()?.let { Image(it.iconBitmap, contentDescription = null, modifier = Modifier.size(iconSize)) }
+                }
             }
             Text(
                 text = label,

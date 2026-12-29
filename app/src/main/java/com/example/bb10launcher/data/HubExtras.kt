@@ -134,7 +134,7 @@ object HubExtras {
 
     fun exportTo(context: Context, uri: Uri): Boolean = try {
         val json = JSONObject()
-        json.put("app", "Berry Elite Launcher")
+        json.put("app", "Berry B Launcher")
         val values = JSONObject()
         prefs(context).all.forEach { (k, v) ->
             if (k in notExported || v == null) return@forEach

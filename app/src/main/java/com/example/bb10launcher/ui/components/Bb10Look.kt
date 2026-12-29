@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -278,16 +279,20 @@ fun Bb10Dock(
     onCamera: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .height(Bb10DockHeight)
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f))))
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 8.dp)
     ) {
-        DockButton(Glyph.PHONE, tr("Téléphone"), 27.dp, onDialer)
-        DockButton(Glyph.SEARCH, tr("Rechercher"), 19.dp, onSearch)
+    // Écran étroit (moins de 360 dp) : boutons un peu plus serrés pour que tout tienne
+    val buttonWidth = if (maxWidth >= 344.dp) 50.dp else (maxWidth * 0.14f).coerceAtLeast(40.dp)
+    val marksRoom = maxWidth - buttonWidth * 4
+    val markWidth = minOf(if (marks.size > 8) 24.dp else 36.dp, marksRoom / marks.size.coerceAtLeast(1))
+    Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+        DockButton(Glyph.PHONE, tr("Téléphone"), 27.dp, onDialer, buttonWidth)
+        DockButton(Glyph.SEARCH, tr("Rechercher"), 19.dp, onSearch, buttonWidth)
         Row(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             horizontalArrangement = Arrangement.Center,
@@ -297,7 +302,7 @@ fun Bb10Dock(
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(if (marks.size > 8) 24.dp else 36.dp)
+                        .width(markWidth)
                         .combinedClickable(
                             onClickLabel = mark.description,
                             onLongClick = mark.onLongClick,
@@ -324,16 +329,17 @@ fun Bb10Dock(
                 }
             }
         }
-        DockButton(Glyph.GEAR, tr("Options"), 19.dp, onOptions)
-        DockButton(Glyph.CAMERA, tr("Appareil photo"), 28.dp, onCamera)
+        DockButton(Glyph.GEAR, tr("Options"), 19.dp, onOptions, buttonWidth)
+        DockButton(Glyph.CAMERA, tr("Appareil photo"), 28.dp, onCamera, buttonWidth)
+    }
     }
 }
 
 @Composable
-private fun DockButton(glyph: Glyph, label: String, size: Dp, onClick: () -> Unit) {
+private fun DockButton(glyph: Glyph, label: String, size: Dp, onClick: () -> Unit, width: Dp = 50.dp) {
     Box(
         modifier = Modifier
-            .width(50.dp)
+            .width(width)
             .fillMaxHeight()
             .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center

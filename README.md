@@ -1,6 +1,6 @@
-# Berry Elite Launcher
+# Berry B Launcher
 
-An Android home screen inspired by the look and gestures of BlackBerry 10, built for phones with a physical QWERTY keyboard and a near-square screen (developed on the Unihertz Titan 2 Elite, 1080x1200).
+An Android home screen inspired by the look and gestures of BlackBerry 10. It adapts to any Android phone: tall or near-square screens, tablets and foldables, with or without a physical keyboard. Phones with a physical QWERTY keyboard (it was first developed on the Unihertz Titan 2 Elite, 1080x1200) also get letter shortcuts and "Just Type" search from the keyboard.
 
 Free, no ads, no data collection. The app does not request the Internet permission: your notifications and messages never leave the phone (except a quick reply you choose to send).
 

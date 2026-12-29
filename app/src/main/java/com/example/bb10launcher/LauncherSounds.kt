@@ -13,21 +13,21 @@ import androidx.annotation.RawRes
 /** Sons originaux du launcher (synthèse maison, aucun échantillon repris d'ailleurs). */
 internal object LauncherSounds {
     enum class Tone(private val french: String, val fileName: String, @param:RawRes val res: Int, val isRingtone: Boolean = false) {
-        PERLE("Perle", "Berry Elite Perle", R.raw.berry_perle),
-        GOUTTE("Goutte", "Berry Elite Goutte", R.raw.berry_goutte),
-        DUO("Duo", "Berry Elite Duo", R.raw.berry_duo),
-        BUREAU("Bureau", "Berry Elite Bureau", R.raw.berry_bureau),
-        SIGNAL("Signal", "Berry Elite Signal", R.raw.berry_signal),
-        BOIS("Bois", "Berry Elite Bois", R.raw.berry_bois),
-        VERRE("Verre", "Berry Elite Verre", R.raw.berry_verre),
-        VELOURS("Velours", "Berry Elite Velours", R.raw.berry_velours),
-        APPEL_PERLE("Appel Perle", "Berry Elite Appel Perle", R.raw.berry_ring_perle, true),
-        APPEL_DUO("Appel Duo", "Berry Elite Appel Duo", R.raw.berry_ring_duo, true),
-        APPEL_BUREAU("Appel Bureau", "Berry Elite Appel Bureau", R.raw.berry_ring_bureau, true),
-        APPEL_SIGNAL("Appel Signal", "Berry Elite Appel Signal", R.raw.berry_ring_signal, true),
-        APPEL_BOIS("Appel Bois", "Berry Elite Appel Bois", R.raw.berry_ring_bois, true),
-        APPEL_RADAR("Appel Radar", "Berry Elite Appel Radar", R.raw.berry_ring_radar, true),
-        APPEL_VELOURS("Appel Velours", "Berry Elite Appel Velours", R.raw.berry_ring_velours, true);
+        PERLE("Perle", "Berry B Perle", R.raw.berry_perle),
+        GOUTTE("Goutte", "Berry B Goutte", R.raw.berry_goutte),
+        DUO("Duo", "Berry B Duo", R.raw.berry_duo),
+        BUREAU("Bureau", "Berry B Bureau", R.raw.berry_bureau),
+        SIGNAL("Signal", "Berry B Signal", R.raw.berry_signal),
+        BOIS("Bois", "Berry B Bois", R.raw.berry_bois),
+        VERRE("Verre", "Berry B Verre", R.raw.berry_verre),
+        VELOURS("Velours", "Berry B Velours", R.raw.berry_velours),
+        APPEL_PERLE("Appel Perle", "Berry B Appel Perle", R.raw.berry_ring_perle, true),
+        APPEL_DUO("Appel Duo", "Berry B Appel Duo", R.raw.berry_ring_duo, true),
+        APPEL_BUREAU("Appel Bureau", "Berry B Appel Bureau", R.raw.berry_ring_bureau, true),
+        APPEL_SIGNAL("Appel Signal", "Berry B Appel Signal", R.raw.berry_ring_signal, true),
+        APPEL_BOIS("Appel Bois", "Berry B Appel Bois", R.raw.berry_ring_bois, true),
+        APPEL_RADAR("Appel Radar", "Berry B Appel Radar", R.raw.berry_ring_radar, true),
+        APPEL_VELOURS("Appel Velours", "Berry B Appel Velours", R.raw.berry_ring_velours, true);
 
         val label: String get() = tr(french)
     }

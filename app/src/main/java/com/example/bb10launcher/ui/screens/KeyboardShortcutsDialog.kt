@@ -80,7 +80,7 @@ fun KeyboardShortcutsDialog(
                     text = if (preselectedAppForBinding != null) {
                         tr("Assigner une touche à %s", preselectedAppForBinding.label)
                     } else {
-                        tr("Clavier QWERTY — Titan 2 Elite")
+                        tr("Clavier QWERTY physique")
                     },
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,

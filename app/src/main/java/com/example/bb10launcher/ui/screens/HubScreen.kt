@@ -202,7 +202,7 @@ fun HubScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Titan Elite Hub",
+                    text = "Berry B Hub",
                     color = BbTextPrimary,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Light,
@@ -237,7 +237,7 @@ fun HubScreen(
                         onClick = { HubStore.clearAll() }
                     )
                 }
-                // L'accès ne s'affiche que s'il manque (sinon : Options > Titan Elite Hub)
+                // L'accès ne s'affiche que s'il manque (sinon : Options > Berry B Hub)
                 if (!hasAccess) {
                     HubActionPill(
                         label = tr("Activer"),
@@ -362,7 +362,7 @@ fun HubScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = tr("Touchez ici puis activez Berry Elite Launcher pour alimenter le Hub en temps réel."),
+                        text = tr("Touchez ici puis activez Berry B Launcher pour alimenter le Hub en temps réel."),
                         color = BbTextPrimary,
                         fontSize = 13.sp
                     )

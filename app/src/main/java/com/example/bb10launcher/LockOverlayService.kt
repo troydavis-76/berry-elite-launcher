@@ -202,7 +202,7 @@ class LockOverlayService : AccessibilityService() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.OPAQUE
             ).apply {
-                title = "BerryElite Lock"
+                title = "BerryB Lock"
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
             getSystemService(WindowManager::class.java).addView(view, params)

@@ -135,7 +135,7 @@ class CallOverlay(private val service: LockOverlayService) {
     fun preview() {
         if (view != null) return
         show(CallInfo(null, preview = true).apply {
-            name = "Berry Elite"
+            name = "Berry B"
             number = "06 00 00 00 00"
         })
         handler.postDelayed(autoHide, PREVIEW_MS)
@@ -177,7 +177,7 @@ class CallOverlay(private val service: LockOverlayService) {
                     WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
                 PixelFormat.OPAQUE
             ).apply {
-                title = "BerryElite Call"
+                title = "BerryB Call"
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
             service.getSystemService(WindowManager::class.java).addView(newView, params)

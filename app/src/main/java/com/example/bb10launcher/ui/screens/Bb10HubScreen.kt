@@ -217,7 +217,8 @@ fun Bb10HubScreen(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Black).clipToBounds()) {
         val fullWidth = maxWidth
-        val drawerWidth = fullWidth * 0.7f
+        // 70 % de la largeur, sans dépasser 360 dp sur une tablette ou un pliable ouvert
+        val drawerWidth = minOf(fullWidth * 0.7f, 360.dp)
         val open by animateFloatAsState(if (accountsOpen) 1f else 0f, tween(220), label = "accounts")
 
         if (open > 0f) {

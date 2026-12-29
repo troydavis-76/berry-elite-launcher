@@ -255,7 +255,7 @@ fun UniversalSearchOverlay(
                 if (matchingHub.isNotEmpty()) {
                     item(key = "header_hub") {
                         Text(
-                            text = "TITAN ELITE HUB",
+                            text = "BERRY B HUB",
                             color = BbBlue,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,

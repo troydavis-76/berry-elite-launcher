@@ -56,7 +56,7 @@ private enum class OptionsPage(private val frenchTitle: String, private val fren
     NAVIGATION("Navigation et Home", "Onglets, gestes, Peek, batterie"),
     RECENTS("Récentes et Favoris", "Colonnes, nombre d'applis, affichage"),
     APPS("Toutes les applis", "Tuiles, dossiers, applis masquées"),
-    HUB("Titan Elite Hub", "Notifications système, agenda, sourdine, accès"),
+    HUB("Berry B Hub", "Notifications système, agenda, sourdine, accès"),
     NIGHT("Mode nuit", "Heures, conversations épinglées, Ne pas déranger"),
     LOOK("Apparence", "Style BB10, fonds d'écran, animations"),
     SOUNDS("Sons", "Sonnerie d'appel, notifications, déverrouillage"),
@@ -105,7 +105,7 @@ fun OptionsScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Berry Elite Launcher",
+                    text = "Berry B Launcher",
                     color = BbTextPrimary,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Light,
@@ -312,7 +312,7 @@ fun OptionsScreen(
                 OptionsPage.HELP -> Unit
             }
             Text(
-                text = "Berry Elite Launcher · version 1.0",
+                text = "Berry B Launcher · version 1.0",
                 color = BbTextMuted,
                 fontSize = 10.sp,
                 letterSpacing = 1.sp,
@@ -453,8 +453,8 @@ private fun SoundRows(ringtones: Boolean) {
                     return@launch
                 }
                 toast(
-                    if (ringtones) tr("Touchez « Sonnerie », puis « Berry Elite Appel… »")
-                    else tr("Touchez « Son par défaut des notifications », puis « Berry Elite… »")
+                    if (ringtones) tr("Touchez « Sonnerie », puis « Berry B Appel… »")
+                    else tr("Touchez « Son par défaut des notifications », puis « Berry B… »")
                 )
                 try {
                     context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS))
@@ -537,7 +537,7 @@ private fun BackupRows() {
         }
     }
     ActionRow(tr("Enregistrer les réglages dans un fichier"), {
-        exportLauncher.launch("berryelite-reglages.json")
+        exportLauncher.launch("berryb-reglages.json")
     })
     ActionRow(tr("Restaurer des réglages depuis un fichier"), {
         importLauncher.launch(arrayOf("application/json", "application/octet-stream", "text/plain"))
@@ -604,7 +604,7 @@ private fun AccessibilityRow() {
         title = { Text(tr("Service d'accessibilité")) },
         text = {
             Text(
-                tr("Berry Elite Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité.")
+                tr("Berry B Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité.")
             )
         },
         confirmButton = {

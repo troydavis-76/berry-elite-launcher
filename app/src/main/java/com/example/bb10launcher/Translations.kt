@@ -86,8 +86,8 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("RECENT APPS" to "APPS RECIENTES"),
     "Aucune appli utilisée récemment." to
         ("No app used recently." to "Ninguna app usada recientemente."),
-    "Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry Elite Launcher." to
-        ("To see your recent apps, allow \"Usage access\" for Berry Elite Launcher." to "Para ver tus apps recientes, permite el «Acceso a datos de uso» para Berry Elite Launcher."),
+    "Pour voir tes applis récentes, autorise « Accès aux données d'utilisation » pour Berry B Launcher." to
+        ("To see your recent apps, allow \"Usage access\" for Berry B Launcher." to "Para ver tus apps recientes, permite el «Acceso a datos de uso» para Berry B Launcher."),
     "AUTORISER" to
         ("ALLOW" to "PERMITIR"),
     "FAVORIS" to
@@ -316,8 +316,8 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         (" (%s hidden)" to " (%s ocultas)"),
     "Accès aux notifications requis" to
         ("Notification access required" to "Se requiere acceso a las notificaciones"),
-    "Touchez ici puis activez Berry Elite Launcher pour alimenter le Hub en temps réel." to
-        ("Tap here, then turn on Berry Elite Launcher to fill the Hub in real time." to "Toca aquí y activa Berry Elite Launcher para llenar el Hub en tiempo real."),
+    "Touchez ici puis activez Berry B Launcher pour alimenter le Hub en temps réel." to
+        ("Tap here, then turn on Berry B Launcher to fill the Hub in real time." to "Toca aquí y activa Berry B Launcher para llenar el Hub en tiempo real."),
     "Aucune notification récente dans le Hub." to
         ("No recent notification in the Hub." to "Ninguna notificación reciente en el Hub."),
     "Aucun élément pour ce filtre." to
@@ -354,8 +354,8 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("Send" to "Enviar"),
     "Assigner une touche à %s" to
         ("Assign a key to %s" to "Asignar una tecla a %s"),
-    "Clavier QWERTY — Titan 2 Elite" to
-        ("QWERTY keyboard — Titan 2 Elite" to "Teclado QWERTY — Titan 2 Elite"),
+    "Clavier QWERTY physique" to
+        ("Physical QWERTY keyboard" to "Teclado QWERTY físico"),
     "Touchez une lettre du clavier ci-dessous" to
         ("Tap a letter on the keyboard below" to "Toca una letra del teclado de abajo"),
     "Touchez une lettre pour lui associer une application" to
@@ -578,10 +578,10 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("Choose as notification sound" to "Elegir como sonido de notificación"),
     "Impossible d'ajouter les sons." to
         ("Couldn't add the sounds." to "No se pudieron añadir los sonidos."),
-    "Touchez « Sonnerie », puis « Berry Elite Appel… »" to
-        ("Tap the phone ringtone, then \"Berry Elite Appel…\"" to "Toca el tono del teléfono y luego «Berry Elite Appel…»"),
-    "Touchez « Son par défaut des notifications », puis « Berry Elite… »" to
-        ("Tap the default notification sound, then \"Berry Elite…\"" to "Toca el sonido de notificación predeterminado y luego «Berry Elite…»"),
+    "Touchez « Sonnerie », puis « Berry B Appel… »" to
+        ("Tap the phone ringtone, then \"Berry B Appel…\"" to "Toca el tono del teléfono y luego «Berry B Appel…»"),
+    "Touchez « Son par défaut des notifications », puis « Berry B… »" to
+        ("Tap the default notification sound, then \"Berry B…\"" to "Toca el sonido de notificación predeterminado y luego «Berry B…»"),
     "Ouvrez Réglages > Son." to
         ("Open Settings > Sound." to "Abre Ajustes > Sonido."),
     "Ajoute les sonneries à la liste d'Android et ouvre ses réglages. Un contact qui a sa propre sonnerie la garde." to
@@ -740,6 +740,6 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("Accessibility service" to "Servicio de accesibilidad"),
     "Continuer" to
         ("Continue" to "Continuar"),
-    "Berry Elite Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité." to
-        ("Berry Elite Launcher uses the Android accessibility service only to show its lock screen and call screen on top of other apps. It does not read screen content, does not act in other apps and sends no data. You can turn it off at any time in Accessibility settings." to "Berry Elite Launcher usa el servicio de accesibilidad de Android solo para mostrar su pantalla de bloqueo y su pantalla de llamada encima de otras apps. No lee el contenido de la pantalla, no actúa en otras apps y no envía ningún dato. Puedes desactivarlo en cualquier momento en los ajustes de Accesibilidad."),
+    "Berry B Launcher utilise le service d'accessibilité d'Android uniquement pour afficher son écran de verrouillage et son écran d'appel par-dessus les autres applis. Il ne lit pas le contenu de l'écran, n'agit pas dans les autres applis et n'envoie aucune donnée. Vous pouvez le désactiver à tout moment dans les réglages d'Accessibilité." to
+        ("Berry B Launcher uses the Android accessibility service only to show its lock screen and call screen on top of other apps. It does not read screen content, does not act in other apps and sends no data. You can turn it off at any time in Accessibility settings." to "Berry B Launcher usa el servicio de accesibilidad de Android solo para mostrar su pantalla de bloqueo y su pantalla de llamada encima de otras apps. No lee el contenido de la pantalla, no actúa en otras apps y no envía ningún dato. Puedes desactivarlo en cualquier momento en los ajustes de Accesibilidad."),
 )

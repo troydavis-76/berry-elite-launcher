@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import com.example.bb10launcher.HubItem
 import com.example.bb10launcher.data.AppItem
 import com.example.bb10launcher.groupByKind
@@ -72,10 +73,12 @@ fun Bb10FramesScreen(
         val tall = maxHeight > maxWidth * 1.5f
         val countersWidth = if (tall) 60.dp else 76.dp
         val endPadding = if (tall) 14.dp else 48.dp
-        val frameRows = if (!tall) 2 else {
-            val frameWidth = (maxWidth - countersWidth - endPadding - 18.dp) / 2
-            ((maxHeight - 24.dp + 18.dp) / (frameWidth * 1.3f + 18.dp)).toInt().coerceIn(2, 4)
-        }
+        // Écran large (tablette, pliable, paysage) : 3 ou 4 colonnes au lieu de 2
+        val gridWidth = maxWidth - countersWidth - endPadding
+        val frameColumns = (gridWidth / 180.dp).toInt().coerceIn(2, 4)
+        // Autant de rangées que la hauteur permet pour des cadres un peu plus hauts que larges (2 au minimum)
+        val frameWidth = (gridWidth - 18.dp * (frameColumns - 1)) / frameColumns
+        val frameRows = ((maxHeight - 24.dp + 18.dp) / (frameWidth * 1.3f + 18.dp)).roundToInt().coerceIn(2, 4)
         Row(modifier = Modifier.fillMaxSize()) {
             // Compteurs : commencent sous la caméra
             Column(
@@ -99,7 +102,7 @@ fun Bb10FramesScreen(
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight().padding(end = endPadding)) {
                 val cell = (maxHeight - 14.dp - 18.dp * (frameRows - 1) - 10.dp) / frameRows
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(frameColumns),
                     horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                     contentPadding = PaddingValues(top = 14.dp, bottom = 10.dp),
