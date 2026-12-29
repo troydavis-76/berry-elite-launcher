@@ -113,7 +113,15 @@ fun AppGridScreen(
             emptyList()
         }
         val cells: List<Any> = shownFolders + if (showFolders) apps.filterNot { it.packageName in folderOf } else apps
-        val pages = cells.chunked(columns * PAGE_ROWS)
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Écran presque carré (Titan) : 4 rangées. Écran allongé : autant de rangées que la hauteur permet,
+        // pour garder des tuiles à peu près carrées au lieu de les étirer.
+        val pageRows = remember(maxWidth, maxHeight, columns) {
+            val tileWidth = (maxWidth - 28.dp - 8.dp * (columns - 1)) / columns
+            val gridHeight = maxHeight - Bb10TilePagerReserve
+            ((gridHeight + 8.dp) / (tileWidth * 1.15f + 8.dp)).toInt().coerceIn(PAGE_ROWS, PAGE_ROWS_MAX)
+        }
+        val pages = cells.chunked(columns * pageRows)
         val pagerState = androidx.compose.foundation.pager.rememberPagerState { pages.size.coerceAtLeast(1) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         Column(modifier = Modifier.fillMaxSize()) {
@@ -123,7 +131,7 @@ fun AppGridScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val rows = pages.getOrNull(page).orEmpty().chunked(columns)
-                    repeat(PAGE_ROWS) { r ->
+                    repeat(pageRows) { r ->
                         Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             repeat(columns) { c ->
                                 Box(modifier = Modifier.weight(1f)) {
@@ -159,6 +167,7 @@ fun AppGridScreen(
             pagedDock(pagerState.currentPage, pages.size.coerceAtLeast(1)) { target ->
                 scope.launch { pagerState.animateScrollToPage(target) }
             }
+        }
         }
     } else {
         Column(
@@ -304,15 +313,18 @@ fun AppGridScreen(
                         selectedAppForMenu = null
                         onTogglePinFrame(app.packageName)
                     }
-                    MenuActionRow(
-                        if (assignedKey != null) {
-                            tr("Raccourci QWERTY (actuel : [%s])", assignedKey)
-                        } else {
-                            tr("Assigner une touche QWERTY")
+                    // Les raccourcis par lettre ne servent qu'avec un clavier physique
+                    if (com.example.bb10launcher.ui.components.hasHardwareKeyboard()) {
+                        MenuActionRow(
+                            if (assignedKey != null) {
+                                tr("Raccourci QWERTY (actuel : [%s])", assignedKey)
+                            } else {
+                                tr("Assigner une touche QWERTY")
+                            }
+                        ) {
+                            selectedAppForMenu = null
+                            onAssignShortcutForApp(app)
                         }
-                    ) {
-                        selectedAppForMenu = null
-                        onAssignShortcutForApp(app)
                     }
                     if (foldersEnabled) {
                         val current = folderOf[app.packageName]
@@ -440,6 +452,12 @@ fun AppGridScreen(
 }
 
 private const val PAGE_ROWS = 4
+
+/** Plafond de rangées sur un écran très allongé. */
+private const val PAGE_ROWS_MAX = 7
+
+/** Hauteur prise sous la grille (dock des pages) et marges verticales de la page. */
+private val Bb10TilePagerReserve = com.example.bb10launcher.ui.components.Bb10DockHeight + 12.dp
 
 /** Tuile translucide : icône et nom dedans. Un dossier montre ses 4 premières applis. */
 @OptIn(ExperimentalFoundationApi::class)

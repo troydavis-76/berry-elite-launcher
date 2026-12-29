@@ -290,6 +290,8 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("GOT IT" to "ENTENDIDO"),
     "Tapez au clavier pour rechercher" to
         ("Type to search" to "Escribe para buscar"),
+    "Touchez ici pour rechercher" to
+        ("Tap here to search" to "Toca aquí para buscar"),
     "AUJOURD'HUI" to
         ("TODAY" to "HOY"),
     "Touchez pour afficher votre agenda du jour" to
@@ -622,6 +624,8 @@ internal val TRANSLATIONS: Map<String, Pair<String, String>> = mapOf(
         ("BB10 search (Just Type)..." to "Búsqueda BB10 (Just Type)..."),
     "Entrée = lancer le 1er résultat · Échap = fermer" to
         ("Enter = open 1st result · Esc = close" to "Intro = abrir el 1.er resultado · Esc = cerrar"),
+    "La touche Rechercher du clavier lance le 1er résultat" to
+        ("The keyboard's Search key opens the 1st result" to "La tecla Buscar del teclado abre el 1.er resultado"),
     "APPLICATIONS" to
         ("APPS" to "APLICACIONES"),
     "↵ Entrée" to

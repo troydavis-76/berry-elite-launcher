@@ -161,7 +161,11 @@ fun HomeScreen(
                 )
             }
             Text(
-                text = tr("Tapez au clavier pour rechercher"),
+                text = if (com.example.bb10launcher.ui.components.hasHardwareKeyboard()) {
+                    tr("Tapez au clavier pour rechercher")
+                } else {
+                    tr("Touchez ici pour rechercher")
+                },
                 color = BbTextMuted,
                 fontSize = 11.sp,
                 letterSpacing = 0.3.sp,

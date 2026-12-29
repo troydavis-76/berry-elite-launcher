@@ -66,11 +66,21 @@ fun Bb10FramesScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         Bb10TopBar()
-        Row(modifier = Modifier.weight(1f)) {
+        BoxWithConstraints(modifier = Modifier.weight(1f)) {
+        // Écran allongé (20:9…) : colonne des compteurs et marge droite plus fines, et plus de rangées,
+        // pour que les cadres ne soient pas de hautes bandes étroites. Écran presque carré (Titan) : inchangé.
+        val tall = maxHeight > maxWidth * 1.5f
+        val countersWidth = if (tall) 60.dp else 76.dp
+        val endPadding = if (tall) 14.dp else 48.dp
+        val frameRows = if (!tall) 2 else {
+            val frameWidth = (maxWidth - countersWidth - endPadding - 18.dp) / 2
+            ((maxHeight - 24.dp + 18.dp) / (frameWidth * 1.3f + 18.dp)).toInt().coerceIn(2, 4)
+        }
+        Row(modifier = Modifier.fillMaxSize()) {
             // Compteurs : commencent sous la caméra
             Column(
                 modifier = Modifier
-                    .width(76.dp)
+                    .width(countersWidth)
                     .fillMaxHeight()
                     .padding(top = 44.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -86,8 +96,8 @@ fun Bb10FramesScreen(
                     }
                 }
             }
-            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight().padding(end = 48.dp)) {
-                val cell = (maxHeight - 14.dp - 18.dp - 10.dp) / 2
+            BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight().padding(end = endPadding)) {
+                val cell = (maxHeight - 14.dp - 18.dp * (frameRows - 1) - 10.dp) / frameRows
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -125,6 +135,7 @@ fun Bb10FramesScreen(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -177,7 +177,11 @@ fun UniversalSearchOverlay(
 
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = tr("Entrée = lancer le 1er résultat · Échap = fermer"),
+                text = if (com.example.bb10launcher.ui.components.hasHardwareKeyboard()) {
+                    tr("Entrée = lancer le 1er résultat · Échap = fermer")
+                } else {
+                    tr("La touche Rechercher du clavier lance le 1er résultat")
+                },
                 color = BbTextMuted,
                 fontSize = 11.sp
             )
